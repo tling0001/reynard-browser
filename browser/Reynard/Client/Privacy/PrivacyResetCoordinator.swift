@@ -14,7 +14,48 @@ enum PrivacyResetCoordinator {
     private static let deviceLockPendingKey = "PrivacyResetCoordinator.deviceLockPending"
     private static var isResetting = false
     private static var didResetForBackgroundCycle = false
+    private static var didResetForLaunch = false
+    private static var isResetBannerPending = false
 
+    /// Clears persisted session state before any scene can restore its previous tabs.
+    static func resetForLaunch() {
+        guard !didResetForLaunch else { return }
+        didResetForLaunch = true
+        NSLog("Reynard: performing mandatory privacy reset (fresh app launch)")
+        if !TabManagementStore.shared.clearPersistedBrowsingSession() {
+            NSLog("Reynard: failed to synchronously clear persisted tabs at launch")
+        }
+        HistoryStore.shared.clearVisits(since: nil)
+        TabManagementStore.shared.clearRecentlyClosedTabs()
+        SiteSettingsStore.shared.clearAllSettings()
+        SiteSettingsUtils.resetStoredSitePermissions()
+        FaviconStore.shared.clearCache()
+        DownloadStore.shared.clearCompletedDownloadFiles()
+        isResetBannerPending = true
+        isResetting = true
+        Task { @MainActor in
+            defer { isResetting = false }
+            do {
+                let flags = GeckoStorageClearFlags.cookies
+                    | GeckoStorageClearFlags.networkCache
+                    | GeckoStorageClearFlags.imageCache
+                    | GeckoStorageClearFlags.history
+                    | GeckoStorageClearFlags.domStorages
+                    | GeckoStorageClearFlags.authSessions
+                try await GeckoStorageController.clearData(flags: flags)
+                await GeckoStorageController.clearTranslationModelCache()
+            } catch {
+                NSLog("Reynard: failed to clear Gecko browsing data during launch: %@", "\\(error)")
+            }
+        }
+    }
+
+    /// Present only after the browser's key window exists.
+    static func presentPendingResetBannerIfNeeded() {
+        guard isResetBannerPending else { return }
+        isResetBannerPending = false
+        showResetToast(message: "Browsing session reset")
+    }
     /// Reset once when the app's scenes enter the background, before iOS suspends it.
     /// Multiple scenes can report this transition; deduplicate until the next activation.
     static func resetOnBackground() {
