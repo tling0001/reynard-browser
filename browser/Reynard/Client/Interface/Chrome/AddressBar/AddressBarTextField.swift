@@ -7,7 +7,7 @@
 
 import UIKit
 
-final class AddressBarTextField: UITextField {
+final class AddressBarTextField: UISearchTextField {
     enum CursorBoundary {
         case start
         case end
