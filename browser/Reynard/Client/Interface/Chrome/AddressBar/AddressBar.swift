@@ -259,7 +259,8 @@ final class AddressBar: UIView {
         label.translatesAutoresizingMaskIntoConstraints = false
         label.textAlignment = .left
         label.textColor = .label
-        label.font = UIFont.systemFont(ofSize: UX.addressBarTextFontSize)
+        label.font = UIFont.preferredFont(forTextStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.lineBreakMode = .byTruncatingTail
         label.numberOfLines = 1
         label.isUserInteractionEnabled = false
