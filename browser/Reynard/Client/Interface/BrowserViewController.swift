@@ -492,15 +492,22 @@ final class BrowserViewController: UIViewController {
             }
             
             let sourceView = self.browserChrome.sharePopoverSourceView()
-            let homeScreenItem = ReynardHomeScreenActivityItem(
-                url: url,
-                title: tab.title,
-                icon: tab.favicon,
-                manifestData: tab.webAppManifestData,
-                manifestURL: tab.webAppManifestURL
-            )
+            let activityItems: [Any]
+            if #available(iOS 18.2, *) {
+                activityItems = [
+                    ReynardHomeScreenActivityItem(
+                        url: url,
+                        title: tab.title,
+                        icon: tab.favicon,
+                        manifestData: tab.webAppManifestData,
+                        manifestURL: tab.webAppManifestURL
+                    )
+                ]
+            } else {
+                activityItems = [url]
+            }
             self.presentShareSheet(
-                items: [homeScreenItem],
+                items: activityItems,
                 sourceView: sourceView,
                 sourceRect: sourceView.bounds,
                 applicationActivities: [
