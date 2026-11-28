@@ -13,6 +13,8 @@ final class Tab {
     var session: GeckoSession
     var title: String
     var url: String?
+    var webAppManifestData: Data?
+    var webAppManifestURL: URL?
     let createdAt: Date?
     var isPrivate: Bool
     var favicon: UIImage?
