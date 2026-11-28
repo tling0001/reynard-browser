@@ -244,7 +244,6 @@ final class AddressBar: UIView {
         field.adjustsFontForContentSizeCategory = true
         field.leftViewMode = .always
         (field.leftView as? UIImageView)?.tintColor = UIColor.secondaryLabel
-        field.clearButton?.tintColor = .secondaryLabel
         field.placeholder = AddressBar.placeholderText
         field.keyboardType = .webSearch
         field.autocapitalizationType = .none
