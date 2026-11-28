@@ -19,7 +19,7 @@ final class ToolbarButton: UIButton {
         static let downloadProgressTrackHeight: CGFloat = 2.5
         static let downloadProgressTrackBottomInset: CGFloat = 1
         static let downloadProgressTrackCornerRadius: CGFloat = 1.25
-        static let standardButtonSideLength: CGFloat = 30
+        static let standardButtonSideLength: CGFloat = 44
         static let standardSymbolPointSize: CGFloat = 20
         static let newTabSymbolPointSize: CGFloat = 20
         static let downloadSymbolPointSize: CGFloat = 17
