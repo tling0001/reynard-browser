@@ -63,6 +63,7 @@ enum AddressBarMenu {
         onChangeWebsiteMode: @escaping () -> Void,
         onHideToolbar: @escaping () -> Void,
         onWebsiteSettings: @escaping () -> Void,
+        onInstallWebApp: @escaping () -> Void,
         onBookmark: @escaping (Bool) -> Void
     ) -> UIMenu {
         var tabActions: [UIMenuElement] = []
@@ -107,7 +108,10 @@ enum AddressBarMenu {
             )
         ]
         
-        if url?.host != nil {
+        if let url, url.host != nil, ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
+            pageActions.append(UIAction(title: NSLocalizedString("Install Web App…", comment: ""), image: UIImage(systemName: "square.and.arrow.down")) { _ in
+                onInstallWebApp()
+            })
             pageActions.append(UIAction(title: NSLocalizedString("Page Zoom", comment: ""), image: UIImage(named: "reynard.textformat.size")) { _ in
                 onPageZoom()
             })
