@@ -276,12 +276,29 @@ extension TabSessionHandler: ContentDelegate {
     
     func onWebAppManifest(session: GeckoSession, manifest: Any) {
         guard let tab = currentTab(for: session),
-              let url = URLUtils.webURL(from: tab.url) else {
+              let pageURL = URLUtils.webURL(from: tab.url) else {
             return
         }
-        
-        resolveFavicon(for: url) { [faviconStore] in
-            await faviconStore.favicon(for: url, webAppManifest: manifest)
+
+        if JSONSerialization.isValidJSONObject(manifest),
+           let data = try? JSONSerialization.data(withJSONObject: manifest) {
+            tab.webAppManifestData = data
+            if let values = manifest as? [String: Any] {
+                let manifestURLValue = values["manifestURL"] as? String
+                    ?? values["manifestUrl"] as? String
+                    ?? values["manifest_url"] as? String
+                tab.webAppManifestURL = manifestURLValue.flatMap { URL(string: $0, relativeTo: pageURL)?.absoluteURL }
+                    ?? pageURL
+            } else {
+                tab.webAppManifestURL = pageURL
+            }
+        } else {
+            tab.webAppManifestData = nil
+            tab.webAppManifestURL = nil
+        }
+
+        resolveFavicon(for: pageURL) { [faviconStore] in
+            await faviconStore.favicon(for: pageURL, webAppManifest: manifest)
         }
     }
     
