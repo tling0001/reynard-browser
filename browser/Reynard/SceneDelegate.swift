@@ -8,8 +8,6 @@
 import UIKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
-    private static var didResetForLaunch = false
-
     var window: UIWindow?
     private var browserWindow: BrowserWindow?
     
@@ -41,7 +39,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func sceneDidBecomeActive(_ scene: UIScene) {
         // Only reset if iOS recorded a device-lock event. Normal window/app
         // switching does not set this marker and therefore preserves the session.
-        PrivacyResetCoordinator.rearmBackgroundReset()
         PrivacyResetCoordinator.resetIfDeviceWasLocked()
         PrivacyResetCoordinator.presentPendingResetBannerIfNeeded()
 
@@ -72,7 +69,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     func sceneDidEnterBackground(_ scene: UIScene) {
         browserWindow?.setForeground(false)
-        PrivacyResetCoordinator.resetOnBackground()
     }
     
     private func handleIncomingURLContexts(_ urlContexts: Set<UIOpenURLContext>) {
