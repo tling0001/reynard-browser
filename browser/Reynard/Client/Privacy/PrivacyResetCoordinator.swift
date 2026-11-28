@@ -13,6 +13,20 @@ import UIKit
 enum PrivacyResetCoordinator {
     private static let deviceLockPendingKey = "PrivacyResetCoordinator.deviceLockPending"
     private static var isResetting = false
+    private static var didResetForBackgroundCycle = false
+
+    /// Reset once when the app's scenes enter the background, before iOS suspends it.
+    /// Multiple scenes can report this transition; deduplicate until the next activation.
+    static func resetOnBackground() {
+        guard !didResetForBackgroundCycle else { return }
+        didResetForBackgroundCycle = true
+        reset(reason: "app entered background before suspension")
+    }
+
+    /// Re-arm the background reset after the app returns to active use.
+    static func rearmBackgroundReset() {
+        didResetForBackgroundCycle = false
+    }
 
     /// Called when iOS reports that protected data is about to become unavailable.
     /// Persist the marker because the app may be suspended before it can act.
