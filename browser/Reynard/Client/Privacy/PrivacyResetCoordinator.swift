@@ -2,8 +2,7 @@
 //  PrivacyResetCoordinator.swift
 //  Reynard
 //
-//  This fork intentionally starts a fresh browsing session on every launch
-//  and after a device-lock event. Ordinary app/window switching is preserved.
+//  Reset browsing state only at explicit privacy boundaries: device lock or app termination.
 //
 
 import GeckoView
@@ -17,58 +16,12 @@ enum PrivacyResetCoordinator {
     private static var didResetForLaunch = false
     private static var isResetBannerPending = false
 
-    /// Clears persisted session state before any scene can restore its previous tabs.
-    static func resetForLaunch() {
-        guard !didResetForLaunch else { return }
-        didResetForLaunch = true
-        NSLog("Reynard: performing mandatory privacy reset (fresh app launch)")
-        if !TabManagementStore.shared.clearPersistedBrowsingSession() {
-            NSLog("Reynard: failed to synchronously clear persisted tabs at launch")
-        }
-        HistoryStore.shared.clearVisits(since: nil)
-        TabManagementStore.shared.clearRecentlyClosedTabs()
-        SiteSettingsStore.shared.clearAllSettings()
-        SiteSettingsUtils.resetStoredSitePermissions()
-        FaviconStore.shared.clearCache()
-        DownloadStore.shared.clearCompletedDownloadFiles()
-        isResetBannerPending = true
-        isResetting = true
-        Task { @MainActor in
-            defer { isResetting = false }
-            do {
-                let flags = GeckoStorageClearFlags.cookies
-                    | GeckoStorageClearFlags.networkCache
-                    | GeckoStorageClearFlags.imageCache
-                    | GeckoStorageClearFlags.history
-                    | GeckoStorageClearFlags.domStorages
-                    | GeckoStorageClearFlags.authSessions
-                try await GeckoStorageController.clearData(flags: flags)
-                await GeckoStorageController.clearTranslationModelCache()
-            } catch {
-                NSLog("Reynard: failed to clear Gecko browsing data during launch: %@", "\\(error)")
-            }
-        }
-    }
-
     /// Present only after the browser's key window exists.
     static func presentPendingResetBannerIfNeeded() {
         guard isResetBannerPending else { return }
         isResetBannerPending = false
         showResetToast(message: "Browsing session reset")
     }
-    /// Reset once when the app's scenes enter the background, before iOS suspends it.
-    /// Multiple scenes can report this transition; deduplicate until the next activation.
-    static func resetOnBackground() {
-        guard !didResetForBackgroundCycle else { return }
-        didResetForBackgroundCycle = true
-        reset(reason: "app entered background before suspension")
-    }
-
-    /// Re-arm the background reset after the app returns to active use.
-    static func rearmBackgroundReset() {
-        didResetForBackgroundCycle = false
-    }
-
     /// Called when iOS reports that protected data is about to become unavailable.
     /// Persist the marker because the app may be suspended before it can act.
     static func noteDeviceLock() {
@@ -88,6 +41,10 @@ enum PrivacyResetCoordinator {
         defaults.removeObject(forKey: deviceLockPendingKey)
         reset(reason: "device locked while app was inactive")
         return true
+    }
+
+    static func resetOnExplicitClose() {
+        reset(reason: "app explicitly closed")
     }
 
     static func reset(reason: String) {
