@@ -30,10 +30,10 @@ final class ToolbarController {
         static let snapDuration: TimeInterval = 0.2
     }
     
-    private unowned let browserChrome: BrowserChrome
-    private unowned let tabBar: TabBar
-    private unowned let contentView: ContentView
-    private unowned let rootView: UIView
+    private let browserChrome: BrowserChrome
+    private let tabBar: TabBar
+    private let contentView: ContentView
+    private let rootView: UIView
     
     private var chromeMode: BrowserChromeMode = .phone
     private var transitionOffset: CGFloat = 0
