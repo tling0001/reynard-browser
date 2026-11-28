@@ -43,6 +43,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // switching does not set this marker and therefore preserves the session.
         PrivacyResetCoordinator.rearmBackgroundReset()
         PrivacyResetCoordinator.resetIfDeviceWasLocked()
+        PrivacyResetCoordinator.presentPendingResetBannerIfNeeded()
 
         guard let browserWindow else {
             return
