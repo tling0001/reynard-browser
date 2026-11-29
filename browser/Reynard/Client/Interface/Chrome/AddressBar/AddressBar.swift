@@ -30,12 +30,12 @@ protocol AddressBarDelegate: AnyObject {
 
 final class AddressBar: UIView {
     private enum UX {
-        static let addressBarBackgroundCornerRadius: CGFloat = 22
-        static let addressBarContentHorizontalInset: CGFloat = 12
-        static let addressBarButtonToTextSpacing: CGFloat = 8
+        static let addressBarBackgroundCornerRadius: CGFloat = 24
+        static let addressBarContentHorizontalInset: CGFloat = 14
+        static let addressBarButtonToTextSpacing: CGFloat = 10
         static let addressBarDismissButtonSpacing: CGFloat = 9
-        static let addressBarButtonSize: CGFloat = 18
-        static let addressBarHeight: CGFloat = 44
+        static let addressBarButtonSize: CGFloat = 24
+        static let addressBarHeight: CGFloat = 48
         static let addressBarLoadingProgressHeight: CGFloat = 2
         static let addressBarAutocompleteTrailingInset: CGFloat = 30
         static let addressBarTextFontSize: CGFloat = 17
