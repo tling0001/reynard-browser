@@ -156,10 +156,6 @@ extension BrowserViewController: AddressBarDelegate, AddressBarGestureDelegate {
     }
     
 
-    func addressBarDidRequestInstallWebApp(_ addressBar: AddressBar) {
-        // Installation is not currently supported by the iOS Gecko implementation.
-    }
-
     func addressBarDidRequestHideToolbar(_ addressBar: AddressBar) {
         toolbarController.collapseUntilReset()
     }
