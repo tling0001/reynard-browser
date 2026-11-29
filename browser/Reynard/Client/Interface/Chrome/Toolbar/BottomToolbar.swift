@@ -83,7 +83,7 @@ final class BottomToolbar: UIView {
         let stack = UIStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .horizontal
-        stack.distribution = .fillEqually
+        stack.distribution = .equalSpacing
         stack.alignment = .center
         stack.spacing = UX.bottomToolbarButtonSpacing
         return stack
