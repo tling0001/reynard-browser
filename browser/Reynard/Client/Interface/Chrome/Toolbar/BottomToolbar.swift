@@ -10,7 +10,7 @@ import UIKit
 
 final class BottomToolbar: UIView {
     private enum UX {
-        static let bottomToolbarStandardContentHeight: CGFloat = 94
+        static let bottomToolbarStandardContentHeight: CGFloat = 116
         static let bottomToolbarCompactContentHeight: CGFloat = 44
         static let bottomToolbarButtonStackHeight: CGFloat = 44
         static let bottomToolbarButtonStackBottomInset: CGFloat = 8
