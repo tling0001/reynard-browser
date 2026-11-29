@@ -20,7 +20,6 @@ protocol AddressBarDelegate: AnyObject {
     func addressBarDidRequestWebsiteModeChange(_ addressBar: AddressBar)
     func addressBarDidRequestHideToolbar(_ addressBar: AddressBar)
     func addressBarDidRequestWebsiteSettings(_ addressBar: AddressBar)
-    func addressBarDidRequestInstallWebApp(_ addressBar: AddressBar)
     func addressBar(_ addressBar: AddressBar, didRequestBookmarkInFavorites favorites: Bool)
     func addressBarShareableURL(_ addressBar: AddressBar) -> URL?
     func addressBarTabCount(_ addressBar: AddressBar) -> Int
@@ -441,10 +440,6 @@ final class AddressBar: UIView {
             onWebsiteSettings: { [weak self] in
                 guard let self else { return }
                 self.delegate?.addressBarDidRequestWebsiteSettings(self)
-            },
-            onInstallWebApp: { [weak self] in
-                guard let self else { return }
-                self.delegate?.addressBarDidRequestInstallWebApp(self)
             },
             onBookmark: { [weak self] favorites in
                 guard let self else { return }
