@@ -10,7 +10,7 @@ import UIKit
 
 final class TopToolbar: UIView {
     private enum UX {
-        static let topToolbarContentHeight: CGFloat = 60
+        static let topToolbarContentHeight: CGFloat = 64
         static let topToolbarButtonStackHeight: CGFloat = 44
         static let topToolbarStandardButtonStackWidth: CGFloat = 144
         static let topToolbarTrailingButtonWidth: CGFloat = 48
