@@ -654,9 +654,9 @@ final class AddressBar: UIView {
             addressBarBackground.layer.shadowOpacity = 0
             addressBarBorder.isHidden = true
         } else {
-            addressBarBackground.layer.shadowOpacity = UX.addressBarBackgroundShadowOpacity
-            addressBarBackground.layer.shadowRadius = UX.addressBarBackgroundShadowRadius
-            addressBarBackground.layer.shadowOffset = UX.addressBarBackgroundShadowOffset
+            addressBarBackground.layer.shadowOpacity = 0
+            addressBarBackground.layer.shadowRadius = 0
+            addressBarBackground.layer.shadowOffset = .zero
         }
         addressBarBackground.layer.masksToBounds = false
     }
