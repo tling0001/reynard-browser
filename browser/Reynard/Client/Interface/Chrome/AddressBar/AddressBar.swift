@@ -701,6 +701,12 @@ final class AddressBar: UIView {
             addressBarContent.trailingAnchor.constraint(equalTo: addressBarBackground.trailingAnchor),
             addressBarContent.topAnchor.constraint(equalTo: addressBarBackground.topAnchor),
             addressBarContent.bottomAnchor.constraint(equalTo: addressBarBackground.bottomAnchor),
+
+            // Ensure the native Liquid Glass material fills the address-bar capsule.
+            addressBarGlassView.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor),
+            addressBarGlassView.trailingAnchor.constraint(equalTo: addressBarContent.trailingAnchor),
+            addressBarGlassView.topAnchor.constraint(equalTo: addressBarContent.topAnchor),
+            addressBarGlassView.bottomAnchor.constraint(equalTo: addressBarContent.bottomAnchor),
             
             addressBarBorder.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor),
             addressBarBorder.trailingAnchor.constraint(equalTo: addressBarContent.trailingAnchor),
