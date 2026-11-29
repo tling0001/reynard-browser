@@ -86,7 +86,7 @@ final class ToolbarButton: UIButton {
             }
         }
         configureAppearance()
-        configureImage()
+        NSLayoutConstraint.activate([\n            widthAnchor.constraint(equalToConstant: UX.standardButtonSideLength),\n            heightAnchor.constraint(equalToConstant: UX.standardButtonSideLength)\n        ])\n        configureImage()
         configureTarget(target, action: action)
         configureDownloadViewsIfNeeded()
     }
