@@ -12,8 +12,8 @@ final class TopToolbar: UIView {
     private enum UX {
         static let topToolbarContentHeight: CGFloat = 64
         static let topToolbarButtonStackHeight: CGFloat = 44
-        static let topToolbarStandardButtonStackWidth: CGFloat = 144
-        static let topToolbarTrailingButtonWidth: CGFloat = 48
+        static let topToolbarStandardButtonStackWidth: CGFloat = 156
+        static let topToolbarTrailingButtonWidth: CGFloat = 44
         static let topToolbarHorizontalInset: CGFloat = 12
         static let topToolbarButtonSpacing: CGFloat = 12
         static let topToolbarAddressBarSpacing: CGFloat = 12
@@ -82,7 +82,7 @@ final class TopToolbar: UIView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .horizontal
         stack.spacing = UX.topToolbarButtonSpacing
-        stack.distribution = .fillEqually
+        stack.distribution = .equalSpacing
         return stack
     }()
     
