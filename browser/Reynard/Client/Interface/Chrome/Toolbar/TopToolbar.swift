@@ -11,11 +11,11 @@ import UIKit
 final class TopToolbar: UIView {
     private enum UX {
         static let topToolbarContentHeight: CGFloat = 60
-        static let topToolbarButtonStackHeight: CGFloat = 30
-        static let topToolbarStandardButtonStackWidth: CGFloat = 126
-        static let topToolbarTrailingButtonWidth: CGFloat = 42
+        static let topToolbarButtonStackHeight: CGFloat = 44
+        static let topToolbarStandardButtonStackWidth: CGFloat = 144
+        static let topToolbarTrailingButtonWidth: CGFloat = 48
         static let topToolbarHorizontalInset: CGFloat = 12
-        static let topToolbarButtonSpacing: CGFloat = 10
+        static let topToolbarButtonSpacing: CGFloat = 12
         static let topToolbarAddressBarSpacing: CGFloat = 12
         static let topToolbarAddressBarVerticalSpacing: CGFloat = 8
         static let topToolbarAddressBarWidthLimit: CGFloat = 650
