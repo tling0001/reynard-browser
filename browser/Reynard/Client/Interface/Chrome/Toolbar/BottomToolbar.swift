@@ -12,13 +12,13 @@ final class BottomToolbar: UIView {
     private enum UX {
         static let bottomToolbarStandardContentHeight: CGFloat = 94
         static let bottomToolbarCompactContentHeight: CGFloat = 44
-        static let bottomToolbarButtonStackHeight: CGFloat = 30
-        static let bottomToolbarButtonStackBottomInset: CGFloat = 5
+        static let bottomToolbarButtonStackHeight: CGFloat = 44
+        static let bottomToolbarButtonStackBottomInset: CGFloat = 8
         static let addressBarHorizontalInset: CGFloat = 12
         static let addressBarTopInset: CGFloat = 8
-        static let bottomToolbarButtonStackHorizontalInset: CGFloat = 24
-        static let bottomToolbarButtonStackTopSpacing: CGFloat = 7
-        static let bottomToolbarButtonSpacing: CGFloat = 8
+        static let bottomToolbarButtonStackHorizontalInset: CGFloat = 20
+        static let bottomToolbarButtonStackTopSpacing: CGFloat = 8
+        static let bottomToolbarButtonSpacing: CGFloat = 12
         static let backgroundViewHorizontalExtension: CGFloat = 16
         static let addressBarDockedVerticalAdjustment: CGFloat = 36
         static let keyboardDockedBlurTopExtension: CGFloat = 24
