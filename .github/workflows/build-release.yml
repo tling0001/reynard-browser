@@ -94,7 +94,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.tag.outputs.tag }}
-          name: Reynard ${{ needs.tag.outputs.tag }}
+          name: Reynard Normal ${{ needs.tag.outputs.tag }}
           token: ${{ secrets.RELEASE_TOKEN || github.token }}
           draft: true
           fail_on_unmatched_files: true
