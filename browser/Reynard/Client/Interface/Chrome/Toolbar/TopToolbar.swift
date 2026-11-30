@@ -18,7 +18,6 @@ final class TopToolbar: UIView {
         static let topToolbarButtonSpacing: CGFloat = 12
         static let topToolbarAddressBarSpacing: CGFloat = 12
         static let topToolbarAddressBarVerticalSpacing: CGFloat = 8
-        static let topToolbarAddressBarWidthLimit: CGFloat = 650
         static let backgroundViewHorizontalExtension: CGFloat = 16
         static let borderWidth: CGFloat = 0.5
     }
@@ -118,12 +117,10 @@ final class TopToolbar: UIView {
     private var trailingWidthConstraint: NSLayoutConstraint!
     private var standardAddressBarConstraints: [NSLayoutConstraint] = []
     private var compactAddressBarConstraints: [NSLayoutConstraint] = []
-    private var widthLimitedStandardAddressBarConstraints: [NSLayoutConstraint] = []
     
     private var layoutState: LayoutState = .hidden
     private var layoutInterfaceIdiom: UIUserInterfaceIdiom = .unspecified
     private var layoutSidebarButtonVisible = false
-    private var isUsingStandardAddressBarWidthLimit = false
     
     // MARK: - Lifecycle
     
@@ -142,7 +139,6 @@ final class TopToolbar: UIView {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        updateStandardAddressBarLayout()
     }
     
     // MARK: - Layout
@@ -156,14 +152,6 @@ final class TopToolbar: UIView {
             standardAddressBarConstraints = [
                 addressBar.leadingAnchor.constraint(equalTo: leadingButtons.trailingAnchor, constant: UX.topToolbarAddressBarSpacing),
                 addressBar.trailingAnchor.constraint(equalTo: trailingButtons.leadingAnchor, constant: -UX.topToolbarAddressBarSpacing),
-                addressBar.topAnchor.constraint(equalTo: contentView.topAnchor, constant: UX.topToolbarAddressBarVerticalSpacing),
-                addressBar.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -UX.topToolbarAddressBarVerticalSpacing),
-            ]
-            widthLimitedStandardAddressBarConstraints = [
-                addressBar.centerXAnchor.constraint(equalTo: contentLayoutGuide.centerXAnchor),
-                addressBar.widthAnchor.constraint(equalToConstant: UX.topToolbarAddressBarWidthLimit),
-                addressBar.leadingAnchor.constraint(greaterThanOrEqualTo: leadingButtons.trailingAnchor, constant: UX.topToolbarAddressBarSpacing),
-                addressBar.trailingAnchor.constraint(lessThanOrEqualTo: trailingButtons.leadingAnchor, constant: -UX.topToolbarAddressBarSpacing),
                 addressBar.topAnchor.constraint(equalTo: contentView.topAnchor, constant: UX.topToolbarAddressBarVerticalSpacing),
                 addressBar.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -UX.topToolbarAddressBarVerticalSpacing),
             ]
@@ -183,8 +171,7 @@ final class TopToolbar: UIView {
     }
     
     func detachAddressBar() {
-        NSLayoutConstraint.deactivate(standardAddressBarConstraints + widthLimitedStandardAddressBarConstraints + compactAddressBarConstraints)
-        isUsingStandardAddressBarWidthLimit = false
+        NSLayoutConstraint.deactivate(standardAddressBarConstraints + compactAddressBarConstraints)
     }
     
     func sharePopoverSourceView() -> UIView {
@@ -231,12 +218,11 @@ final class TopToolbar: UIView {
             button(for: .library).isHidden = interfaceIdiom == .pad
             button(for: .downloads).isHidden = isCompact || !showsDownloadButton
             
-            NSLayoutConstraint.deactivate(standardAddressBarConstraints + widthLimitedStandardAddressBarConstraints + compactAddressBarConstraints)
-            isUsingStandardAddressBarWidthLimit = false
+            NSLayoutConstraint.deactivate(standardAddressBarConstraints + compactAddressBarConstraints)
             if isCompact {
                 NSLayoutConstraint.activate(compactAddressBarConstraints)
             } else {
-                setStandardAddressBarWidthLimitEnabled(shouldLimitStandardAddressBarWidth)
+                NSLayoutConstraint.activate(standardAddressBarConstraints)
             }
             layoutIfNeeded()
         }
@@ -490,25 +476,6 @@ final class TopToolbar: UIView {
         }
         
         return safeAreaInsets
-    }
-    
-    private func updateStandardAddressBarLayout() {
-        guard layoutState == .standard else {
-            return
-        }
-        
-        setStandardAddressBarWidthLimitEnabled(shouldLimitStandardAddressBarWidth)
-    }
-    
-    private func setStandardAddressBarWidthLimitEnabled(_ isEnabled: Bool) {
-        let activeConstraints = isEnabled ? widthLimitedStandardAddressBarConstraints : standardAddressBarConstraints
-        guard activeConstraints.contains(where: { !$0.isActive }) || isUsingStandardAddressBarWidthLimit != isEnabled else {
-            return
-        }
-        
-        NSLayoutConstraint.deactivate(standardAddressBarConstraints + widthLimitedStandardAddressBarConstraints)
-        NSLayoutConstraint.activate(activeConstraints)
-        isUsingStandardAddressBarWidthLimit = isEnabled
     }
     
     private func updateButtonLayout() {
