@@ -497,20 +497,9 @@ final class BrowserViewController: UIViewController {
             }
             
             let sourceView = self.browserChrome.sharePopoverSourceView()
-            let activityItems: [Any]
-            if #available(iOS 18.2, *) {
-                activityItems = [
-                    ReynardHomeScreenActivityItem(
-                        url: url,
-                        title: tab.title,
-                        icon: tab.favicon,
-                        manifestData: tab.webAppManifestData,
-                        manifestURL: tab.webAppManifestURL
-                    )
-                ]
-            } else {
-                activityItems = [url]
-            }
+            // Share the page URL directly, matching the upstream browser behavior.
+            // Avoid the custom Add-to-Home-Screen activity item in the standard share flow.
+            let activityItems: [Any] = [url]
             self.presentShareSheet(
                 items: activityItems,
                 sourceView: sourceView,
