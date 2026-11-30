@@ -450,34 +450,6 @@ final class TopToolbar: UIView {
         + (CGFloat(max(visibleButtonCount - 1, 0)) * UX.topToolbarButtonSpacing)
     }
     
-    private var shouldLimitStandardAddressBarWidth: Bool {
-        let layoutInsets = contentLayoutInsets
-        let safeWidth = bounds.width - layoutInsets.left - layoutInsets.right
-        guard safeWidth > 0 else { return false }
-        
-        let leadingBoundary = UX.topToolbarHorizontalInset
-        + leadingWidthConstraint.constant
-        + UX.topToolbarAddressBarSpacing
-        let trailingBoundary = safeWidth
-        - UX.topToolbarHorizontalInset
-        - trailingWidthConstraint.constant
-        - UX.topToolbarAddressBarSpacing
-        let centeredWidth = min(
-            (safeWidth / 2) - leadingBoundary,
-            trailingBoundary - (safeWidth / 2)
-        ) * 2
-        
-        return centeredWidth > UX.topToolbarAddressBarWidthLimit
-    }
-    
-    private var contentLayoutInsets: UIEdgeInsets {
-        if #available(iOS 26.0, *) {
-            return edgeInsets(for: .safeArea(cornerAdaptation: .horizontal))
-        }
-        
-        return safeAreaInsets
-    }
-    
     private func updateButtonLayout() {
         let isCompact = layoutState == .compact
         button(for: .downloads).isHidden = layoutState != .standard || !showsDownloadButton
@@ -487,7 +459,6 @@ final class TopToolbar: UIView {
             showsDownloads: showsLeadingDownloadButton
         )
         trailingWidthConstraint.constant = isCompact ? 0 : trailingWidth
-        updateStandardAddressBarLayout()
         layoutIfNeeded()
     }
 }
