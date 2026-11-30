@@ -295,7 +295,6 @@ final class AddressBar: UIView {
     
     private var backgroundTrailingFullConstraint: NSLayoutConstraint!
     private var backgroundTrailingFocusedConstraint: NSLayoutConstraint!
-    private var backgroundHeightConstraint: NSLayoutConstraint!
     private var dismissWidthConstraint: NSLayoutConstraint!
     private var dismissHeightConstraint: NSLayoutConstraint!
     
@@ -479,7 +478,6 @@ final class AddressBar: UIView {
     func updateLayout(position: BrowserChromePosition, chromeMode: BrowserChromeMode) {
         self.position = position
         self.chromeMode = chromeMode
-        backgroundHeightConstraint.constant = UX.addressBarHeight
         dismissWidthConstraint.constant = UX.addressBarHeight
         dismissHeightConstraint.constant = UX.addressBarHeight
         applyState()
@@ -673,7 +671,6 @@ final class AddressBar: UIView {
             equalTo: dismissButton.leadingAnchor,
             constant: -UX.addressBarDismissButtonSpacing
         )
-        backgroundHeightConstraint = addressBarBackground.heightAnchor.constraint(equalToConstant: UX.addressBarHeight)
         dismissWidthConstraint = dismissButton.widthAnchor.constraint(equalToConstant: UX.addressBarHeight)
         dismissHeightConstraint = dismissButton.heightAnchor.constraint(equalToConstant: UX.addressBarHeight)
         secondaryTrailingButtonWidthConstraint = secondaryTrailingButton.widthAnchor.constraint(equalToConstant: UX.addressBarButtonSize)
@@ -685,7 +682,6 @@ final class AddressBar: UIView {
             backgroundTrailingFullConstraint,
             addressBarBackground.topAnchor.constraint(equalTo: topAnchor),
             addressBarBackground.bottomAnchor.constraint(equalTo: bottomAnchor),
-            backgroundHeightConstraint,
             
             addressBarContent.leadingAnchor.constraint(equalTo: addressBarBackground.leadingAnchor),
             addressBarContent.trailingAnchor.constraint(equalTo: addressBarBackground.trailingAnchor),
