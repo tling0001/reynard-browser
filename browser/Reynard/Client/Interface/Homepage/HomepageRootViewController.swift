@@ -248,13 +248,6 @@ final class HomepageRootViewController: UIViewController {
             viewController.setPrivateBrowsing(isPrivateBrowsing)
             return viewController
             
-        case .recommendation(.updateAvailable):
-            let viewController = UpdateAvailableViewController()
-            viewController.delegate = delegate
-            viewController.setContentMode(contentMode)
-            viewController.setPrivateBrowsing(isPrivateBrowsing)
-            return viewController
-            
         case .recommendation(.donation):
             let viewController = DonationRecommendationViewController()
             viewController.delegate = delegate
@@ -348,8 +341,6 @@ final class HomepageRootViewController: UIViewController {
         
         return sections.filter { section in
             switch section {
-            case .recommendation(.updateAvailable):
-                return false
             case .privateBrowsing:
                 return isPrivateBrowsing
             case .favorites:
