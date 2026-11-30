@@ -198,7 +198,7 @@ final class AddressBar: UIView {
         button.translatesAutoresizingMaskIntoConstraints = false
         button.tintColor = .secondaryLabel
         button.presentsMenuOnTouchUp = true
-        button.isUserInteractionEnabled = false
+        button.isUserInteractionEnabled = true
         return button
     }()
     
