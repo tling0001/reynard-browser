@@ -95,6 +95,7 @@ final class BottomToolbar: UIView {
     private var compactButtonsTopConstraint: NSLayoutConstraint!
     private var addressBarConstraints: [NSLayoutConstraint] = []
     private var addressBarTopConstraint: NSLayoutConstraint?
+    private var addressBarBottomConstraint: NSLayoutConstraint?
     private weak var addressBar: AddressBar?
     
     private var addressBarDockOffset: CGFloat = 0
@@ -138,10 +139,16 @@ final class BottomToolbar: UIView {
                 constant: addressBarTopConstant(for: addressBarDockOffset)
             )
             addressBarTopConstraint = topConstraint
+            let bottomConstraint = addressBar.bottomAnchor.constraint(
+                equalTo: buttons.topAnchor,
+                constant: -UX.bottomToolbarButtonStackTopSpacing
+            )
+            addressBarBottomConstraint = bottomConstraint
             addressBarConstraints = [
                 addressBar.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: UX.addressBarHorizontalInset),
                 addressBar.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -UX.addressBarHorizontalInset),
                 topConstraint,
+                bottomConstraint,
             ]
         }
         addressBarTopConstraint?.constant = addressBarTopConstant(for: addressBarDockOffset)
@@ -187,6 +194,7 @@ final class BottomToolbar: UIView {
             let isCompact = state == .compact || state == .collapsed
             standardButtonsBottomConstraint?.isActive = !isCompact
             compactButtonsTopConstraint.isActive = isCompact
+            addressBarBottomConstraint?.isActive = !isCompact
             buttons.alpha = hidesButtons ? 0 : 1
             buttons.isUserInteractionEnabled = !hidesButtons
             layoutIfNeeded()
