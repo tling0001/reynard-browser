@@ -41,10 +41,6 @@ final class SettingsViewController: SettingsTableViewController {
     private let advancedSection = AdvancedSettingsSection()
     private let aboutSection = AboutSettingsSection()
     
-    private var allowUpdate: Bool {
-        let unsandboxed = getEntitlementValue("com.apple.private.security.no-sandbox")
-        return !unsandboxed || updatesSection.installedThroughTrollStore
-    }
     
     var displayedSections: [Section] {
         let unsandboxed = getEntitlementValue("com.apple.private.security.no-sandbox")
