@@ -47,16 +47,8 @@ final class SettingsViewController: SettingsTableViewController {
     }
     
     var displayedSections: [Section] {
-        var hiddenSections: Set<Section> = []
         let unsandboxed = getEntitlementValue("com.apple.private.security.no-sandbox")
-        
-        hiddenSections.insert(.updates)
-        
-        if unsandboxed {
-            hiddenSections.insert(.jit)
-        }
-        
-        return Section.allCases.filter { !hiddenSections.contains($0) }
+        return Section.allCases.filter { !(unsandboxed && $0 == .jit) }
     }
     
     // MARK: - Lifecycle
