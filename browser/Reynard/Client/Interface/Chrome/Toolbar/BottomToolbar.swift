@@ -14,7 +14,7 @@ final class BottomToolbar: UIView {
         static let bottomToolbarCompactContentHeight: CGFloat = 44
         static let bottomToolbarButtonStackHeight: CGFloat = 44
         static let bottomToolbarButtonStackBottomInset: CGFloat = 8
-        static let addressBarHorizontalInset: CGFloat = 12
+        static let addressBarHorizontalInset: CGFloat = 8
         static let addressBarTopInset: CGFloat = 8
         static let bottomToolbarButtonStackHorizontalInset: CGFloat = 20
         static let bottomToolbarButtonStackTopSpacing: CGFloat = 8
@@ -141,7 +141,7 @@ final class BottomToolbar: UIView {
             addressBarTopConstraint = topConstraint
             let bottomConstraint = addressBar.bottomAnchor.constraint(
                 equalTo: buttons.topAnchor,
-                constant: -UX.bottomToolbarButtonStackTopSpacing
+                constant: -4
             )
             addressBarBottomConstraint = bottomConstraint
             addressBarConstraints = [
