@@ -18,9 +18,45 @@ enum PrivacyResetCoordinator {
 
     /// Present only after the browser's key window exists.
     static func presentPendingResetBannerIfNeeded() {
-        guard isResetBannerPending else { return }
+        guard isResetBannerPending,
+              UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .flatMap({ $0.windows })
+                .contains(where: { $0.isKeyWindow }) else { return }
         isResetBannerPending = false
         showResetToast(message: "Browsing session reset")
+    }
+
+    /// Reset persisted browsing state before iPad/iPhone scenes restore tabs.
+    /// iPadOS may restore scenes without calling applicationWillTerminate.
+    static func resetAtProcessLaunch() {
+        guard !didResetForLaunch else { return }
+        didResetForLaunch = true
+        isResetBannerPending = true
+        NSLog("Reynard: performing mandatory privacy reset (process launch)")
+
+        _ = TabManagementStore.shared.clearPersistedBrowsingSession()
+        HistoryStore.shared.clearVisits(since: nil)
+        TabManagementStore.shared.clearRecentlyClosedTabs()
+        SiteSettingsStore.shared.clearAllSettings()
+        SiteSettingsUtils.resetStoredSitePermissions()
+        FaviconStore.shared.clearCache()
+        DownloadStore.shared.clearCompletedDownloadFiles()
+
+        Task { @MainActor in
+            do {
+                let flags = GeckoStorageClearFlags.cookies
+                    | GeckoStorageClearFlags.networkCache
+                    | GeckoStorageClearFlags.imageCache
+                    | GeckoStorageClearFlags.history
+                    | GeckoStorageClearFlags.domStorages
+                    | GeckoStorageClearFlags.authSessions
+                try await GeckoStorageController.clearData(flags: flags)
+                await GeckoStorageController.clearTranslationModelCache()
+            } catch {
+                NSLog("Reynard: failed to clear Gecko browsing data at launch: %@", "\\(error)")
+            }
+        }
     }
     /// Called when iOS reports that protected data is about to become unavailable.
     /// Persist the marker because the app may be suspended before it can act.
