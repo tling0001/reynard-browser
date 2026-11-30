@@ -367,13 +367,6 @@ final class DonationRecommendationViewController: UIViewController, HomepageReco
             return false
         }
         
-        if UpdateAvailableViewController.isRecommendationShown(
-            isPrivateBrowsing: isPrivateBrowsing,
-            contentMode: contentMode
-        ) {
-            return false
-        }
-        
         return Date() >= Prefs.HomepageSettings.donationRecommendationShowTime
     }
     
