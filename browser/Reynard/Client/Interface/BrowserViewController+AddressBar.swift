@@ -162,6 +162,24 @@ extension BrowserViewController: AddressBarDelegate, AddressBarGestureDelegate {
     func addressBarDidRequestWebsiteSettings(_ addressBar: AddressBar) {
         presentWebsiteSettings()
     }
+
+    func addressBarDidRequestAddToHomeScreen(_ addressBar: AddressBar) {
+        guard let tab = tabManager.selectedTab,
+              let url = tab.shareableURL else { return }
+        let activityItem: Any
+        if #available(iOS 18.2, *) {
+            activityItem = ReynardHomeScreenActivityItem(
+                url: url,
+                title: tab.title,
+                icon: tab.favicon,
+                manifestData: tab.webAppManifestData,
+                manifestURL: tab.webAppManifestURL
+            )
+        } else {
+            activityItem = url
+        }
+        presentShareSheet(items: [activityItem], sourceView: addressBar, sourceRect: addressBar.bounds)
+    }
     
     func addressBar(_ addressBar: AddressBar, didRequestBookmarkInFavorites favorites: Bool) {
         presentBookmarkEditor(addToFavorites: favorites)
