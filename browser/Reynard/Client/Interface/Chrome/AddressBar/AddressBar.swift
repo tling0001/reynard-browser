@@ -41,11 +41,6 @@ final class AddressBar: UIView {
         static let addressBarTextFontSize: CGFloat = 17
         static let addressBarDismissButtonAnimationDuration: TimeInterval = 0.2
         static let addressBarAudioButtonAnimationDuration: TimeInterval = 0.18
-        static let addressBarBackgroundDarkModeShadowAlpha: CGFloat = 0.3
-        static let addressBarBackgroundShadowOpacity: Float = 0.18
-        static let addressBarBackgroundShadowRadius: CGFloat = 14
-        static let addressBarBackgroundShadowOffset = CGSize(width: 0, height: 2)
-        static let borderWidth: CGFloat = 0.5
         static let keyCommandHintDuration: TimeInterval = 3
         static let keyCommandHintAnimationDuration: TimeInterval = 0.3
         static let keyCommandHintIconSize = CGSize(width: 18, height: 13)
@@ -190,8 +185,7 @@ final class AddressBar: UIView {
         view.isUserInteractionEnabled = false
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.addressBarBackgroundCornerRadius
-        view.layer.borderWidth = UX.borderWidth
-        view.layer.borderColor = UIColor.separator.withAlphaComponent(0.2).cgColor
+        view.layer.borderWidth = 0
         return view
     }()
     
@@ -648,17 +642,13 @@ final class AddressBar: UIView {
         translatesAutoresizingMaskIntoConstraints = false
         backgroundColor = .clear
         clipsToBounds = false
-        addressBarBackground.layer.shadowColor = UIColor.black.cgColor
-        if #available(iOS 26.0, *) {
-            // Native Liquid Glass supplies its own material and depth.
-            addressBarBackground.layer.shadowOpacity = 0
-            addressBarBorder.isHidden = true
-        } else {
-            addressBarBackground.layer.shadowOpacity = 0
-            addressBarBackground.layer.shadowRadius = 0
-            addressBarBackground.layer.shadowOffset = .zero
-        }
+        addressBarBackground.layer.shadowColor = nil
+        addressBarBackground.layer.shadowOpacity = 0
+        addressBarBackground.layer.shadowRadius = 0
+        addressBarBackground.layer.shadowOffset = .zero
+        addressBarBackground.layer.shadowPath = nil
         addressBarBackground.layer.masksToBounds = false
+        addressBarBorder.isHidden = true
     }
     
     private func configureHierarchy() {
@@ -795,7 +785,7 @@ final class AddressBar: UIView {
     private func applyState() {
         applyRenderModel(resolveRenderModel())
         applyLoadingState()
-        addressBarBackground.layer.shadowOpacity = UX.addressBarBackgroundShadowOpacity
+        addressBarBackground.layer.shadowOpacity = 0
         setNeedsLayout()
     }
     
