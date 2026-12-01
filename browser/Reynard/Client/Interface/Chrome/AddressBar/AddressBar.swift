@@ -175,7 +175,8 @@ final class AddressBar: UIView {
         }
         let view = UIVisualEffectView(effect: effect)
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.isUserInteractionEnabled = false\n        view.alpha = 0
+        view.isUserInteractionEnabled = false
+        view.alpha = 0
         return view
     }()
     
