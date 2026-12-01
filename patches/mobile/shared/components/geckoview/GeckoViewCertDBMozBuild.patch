@@ -1,7 +1,0 @@
-diff --git a/mobile/shared/components/geckoview/moz.build b/mobile/shared/components/geckoview/moz.build
---- a/mobile/shared/components/geckoview/moz.build
-+++ b/mobile/shared/components/geckoview/moz.build
-@@ -25,6 +25,7 @@
-     "GeckoViewStartup.sys.mjs",
-+    "ReynardCertDB.sys.mjs",
-     "LoginStorageDelegate.sys.mjs",
