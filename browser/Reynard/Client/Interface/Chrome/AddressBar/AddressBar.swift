@@ -284,6 +284,17 @@ final class AddressBar: UIView {
         input: UIKeyCommand.inputRightArrow,
         action: #selector(moveAutocompleteCursorToEnd(_:))
     )
+
+    private lazy var copyFocusPreviewKeyCommand = makeAddressBarKeyCommand(
+        input: "c",
+        modifierFlags: .command,
+        action: #selector(copyFocusPreview(_:))
+    )
+    private lazy var cutFocusPreviewKeyCommand = makeAddressBarKeyCommand(
+        input: "x",
+        modifierFlags: .command,
+        action: #selector(cutFocusPreview(_:))
+    )
     
     private let addressLabel: UILabel = {
         let label = UILabel()
@@ -381,6 +392,10 @@ final class AddressBar: UIView {
         }
         if isShowingOverlay {
             commands += [moveAutocompleteToStartKeyCommand, moveAutocompleteToEndKeyCommand]
+        }
+        if case .focusPreview = autocompleteState,
+           !(textField.text ?? "").isEmpty {
+            commands += [copyFocusPreviewKeyCommand, cutFocusPreviewKeyCommand]
         }
         return commands
     }
@@ -1233,8 +1248,12 @@ final class AddressBar: UIView {
         }
     }
     
-    private func makeAddressBarKeyCommand(input: String, action: Selector) -> UIKeyCommand {
-        let command = UIKeyCommand(input: input, modifierFlags: [], action: action)
+    private func makeAddressBarKeyCommand(
+        input: String,
+        modifierFlags: UIKeyModifierFlags = [],
+        action: Selector
+    ) -> UIKeyCommand {
+        let command = UIKeyCommand(input: input, modifierFlags: modifierFlags, action: action)
         if #available(iOS 15.0, *) {
             command.wantsPriorityOverSystemBehavior = true
         }
@@ -1261,6 +1280,26 @@ final class AddressBar: UIView {
 
     @objc private func moveAutocompleteCursorToEnd(_ command: UIKeyCommand) {
         moveCursor(to: .end)
+    }
+
+    @objc private func copyFocusPreview(_ command: UIKeyCommand) {
+        guard case .focusPreview = autocompleteState else { return }
+        UIPasteboard.general.string = textField.text
+    }
+
+    @objc private func cutFocusPreview(_ command: UIKeyCommand) {
+        guard case .focusPreview = autocompleteState,
+              let text = textField.text,
+              !text.isEmpty else {
+            return
+        }
+        UIPasteboard.general.string = text
+        let range = NSRange(location: 0, length: text.utf16.count)
+        _ = self.textField(
+            textField,
+            shouldChangeCharactersIn: range,
+            replacementString: ""
+        )
     }
 
     private func moveCursor(to boundary: CursorBoundary) {
