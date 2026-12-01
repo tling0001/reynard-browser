@@ -17,6 +17,12 @@ index 51d5b749c7b1..700e97b01ecd 100644
 @@ -337,6 +342,23 @@ export class GeckoViewStartup {
            ged: ["GeckoView:Autofill:GetAddressStructure"],
          });
++
++        GeckoViewUtils.addLazyGetter(this, "ReynardCertDB", {
++          module: "resource://gre/modules/ReynardCertDB.sys.mjs",
++          ged: ["Reynard:CertDB:Import", "Reynard:CertDB:List", "Reynard:CertDB:Remove"],
++        });
++
  
 +        if (
 +          Services.appinfo.processType == Services.appinfo.PROCESS_TYPE_DEFAULT
