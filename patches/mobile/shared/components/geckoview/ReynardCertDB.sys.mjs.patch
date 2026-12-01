@@ -1,0 +1,39 @@
+diff --git a/mobile/shared/components/geckoview/ReynardCertDB.sys.mjs b/mobile/shared/components/geckoview/ReynardCertDB.sys.mjs
+new file mode 100644
+--- /dev/null
++++ b/mobile/shared/components/geckoview/ReynardCertDB.sys.mjs
+@@ -0,0 +1,36 @@
++/* Certificate database operations exposed to the Reynard iOS embedder. */
++const certDB = Cc["@mozilla.org/security/x509certdb;1"].getService(Ci.nsIX509CertDB);
++
++export class ReynardCertDB {
++  async handleMessage(event, message) {
++    switch (event) {
++      case "Reynard:CertDB:Import": {
++        const imported = [];
++        for (const base64 of message?.certificates ?? []) {
++          // SSL CA trust only; email and object-signing trust remain unset.
++          const cert = certDB.addCertFromBase64(base64, "CT,,");
++          imported.push({ dbKey: cert.dbKey, subject: cert.subjectName });
++        }
++        return imported;
++      }
++      case "Reynard:CertDB:List": {
++        const certs = await certDB.getCerts();
++        return Array.from(certs, cert => ({
++          dbKey: cert.dbKey,
++          subject: cert.subjectName,
++          nickname: cert.nickname,
++        }));
++      }
++      case "Reynard:CertDB:Remove": {
++        const cert = certDB.findCertByDBKey(message.dbKey);
++        if (!cert) throw new Error("Certificate not found");
++        certDB.setCertTrustFromString(cert, ",,");
++        certDB.deleteCertificate(cert);
++        return { removed: true };
++      }
++    }
++    throw new Error("Unsupported certificate database operation");
++  }
++}
