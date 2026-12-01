@@ -1,0 +1,14 @@
+diff --git a/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs b/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
+--- a/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
++++ b/mobile/shared/components/geckoview/GeckoViewStartup.sys.mjs
+@@ -337,6 +337,11 @@
+           ged: ["GeckoView:Autofill:GetAddressStructure"],
+         });
+ 
++        GeckoViewUtils.addLazyGetter(this, "ReynardCertDB", {
++          module: "resource://gre/modules/ReynardCertDB.sys.mjs",
++          ged: ["Reynard:CertDB:Import", "Reynard:CertDB:List", "Reynard:CertDB:Remove"],
++        });
++
+         break;
+       }
