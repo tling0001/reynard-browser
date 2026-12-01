@@ -150,7 +150,7 @@ final class AddressBar: UIView {
     private let addressBarBackground: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.backgroundColor = .clear
+        view.backgroundColor = .secondarySystemBackground
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.addressBarBackgroundCornerRadius
         return view
@@ -175,7 +175,7 @@ final class AddressBar: UIView {
         }
         let view = UIVisualEffectView(effect: effect)
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.isUserInteractionEnabled = false
+        view.isUserInteractionEnabled = false\n        view.alpha = 0
         return view
     }()
     
