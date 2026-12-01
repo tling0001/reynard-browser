@@ -436,7 +436,7 @@ final class TopToolbar: UIView {
     }
     
     private var trailingWidth: CGFloat {
-        return CGFloat(trailingItems.count) * UX.topToolbarTrailingButtonWidth
+        return CGFloat(trailingItems.count) * UX.topToolbarTrailingButtonWidth\n        + CGFloat(max(trailingItems.count - 1, 0)) * UX.topToolbarButtonSpacing
     }
     
     private func leadingWidth(
