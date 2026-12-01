@@ -2,38 +2,49 @@ diff --git a/mobile/shared/components/geckoview/ReynardCertDB.sys.mjs b/mobile/s
 new file mode 100644
 --- /dev/null
 +++ b/mobile/shared/components/geckoview/ReynardCertDB.sys.mjs
-@@ -0,0 +1,36 @@
-+/* Certificate database operations exposed to the Reynard iOS embedder. */
+@@ -0,0 +1,42 @@
++/* Certificate database bridge for Reynard's iOS embedder. */
 +const certDB = Cc["@mozilla.org/security/x509certdb;1"].getService(Ci.nsIX509CertDB);
 +
-+export class ReynardCertDB {
-+  async handleMessage(event, message) {
-+    switch (event) {
-+      case "Reynard:CertDB:Import": {
-+        const imported = [];
-+        for (const base64 of message?.certificates ?? []) {
-+          // SSL CA trust only; email and object-signing trust remain unset.
-+          const cert = certDB.addCertFromBase64(base64, "CT,,");
-+          imported.push({ dbKey: cert.dbKey, subject: cert.subjectName });
++export const ReynardCertDB = {
++  onEvent(event, data, callback) {
++    try {
++      switch (event) {
++        case "Reynard:CertDB:Import": {
++          const imported = [];
++          for (const base64 of data?.certificates ?? []) {
++            const cert = certDB.addCertFromBase64(base64, "CT,,");
++            imported.push({ dbKey: cert.dbKey, subject: cert.subjectName });
++          }
++          callback.onSuccess(imported);
++          break;
 +        }
-+        return imported;
++        case "Reynard:CertDB:List": {
++          certDB.getCerts().then(certs => {
++            const managed = [];
++            for (const cert of certs) {
++              if (cert.certType & cert.CA_CERT && certDB.isCertTrusted(cert, cert.CA_CERT, certDB.TRUSTED_SSL)) {
++                managed.push({ dbKey: cert.dbKey, subject: cert.subjectName, nickname: cert.displayName });
++              }
++            }
++            callback.onSuccess(managed);
++          }, error => callback.onError(error));
++          break;
++        }
++        case "Reynard:CertDB:Remove": {
++          const cert = certDB.findCertByDBKey(data.dbKey);
++          if (!(cert.certType & cert.CA_CERT)) throw new Error("Not a CA certificate");
++          certDB.setCertTrustFromString(cert, ",,");
++          certDB.deleteCertificate(cert);
++          callback.onSuccess({ removed: true });
++          break;
++        }
++        default:
++          callback.onError("Unsupported certificate database operation");
 +      }
-+      case "Reynard:CertDB:List": {
-+        const certs = await certDB.getCerts();
-+        return Array.from(certs, cert => ({
-+          dbKey: cert.dbKey,
-+          subject: cert.subjectName,
-+          nickname: cert.nickname,
-+        }));
-+      }
-+      case "Reynard:CertDB:Remove": {
-+        const cert = certDB.findCertByDBKey(message.dbKey);
-+        if (!cert) throw new Error("Certificate not found");
-+        certDB.setCertTrustFromString(cert, ",,");
-+        certDB.deleteCertificate(cert);
-+        return { removed: true };
-+      }
++    } catch (error) {
++      callback.onError(String(error));
 +    }
-+    throw new Error("Unsupported certificate database operation");
 +  }
-+}
++};
++
