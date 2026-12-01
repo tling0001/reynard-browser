@@ -19,7 +19,7 @@ final class SidebarMenuViewController: UIViewController, UICollectionViewDelegat
     private var dataSource: UICollectionViewDiffableDataSource<String, LibrarySection>!
     
     private lazy var sidebarButton: UIButton = {
-        let button = ToolbarButton(buttonType: .sidebar, target: self, action: #selector(collapseFromRoot))
+        let button = UIButton(type: .system)\n        button.addTarget(self, action: #selector(collapseFromRoot), for: .touchUpInside)
         button.widthAnchor.constraint(equalToConstant: UX.sidebarButtonSize).isActive = true
         button.heightAnchor.constraint(equalToConstant: UX.sidebarButtonSize).isActive = true
         return button
@@ -197,7 +197,7 @@ final class SidebarMenuViewController: UIViewController, UICollectionViewDelegat
     }
     
     private func makeSidebarButton(action: Selector) -> UIButton {
-        let button = ToolbarButton(buttonType: .sidebar, target: self, action: action)
+        let button = UIButton(type: .system)\n        button.addTarget(self, action: action, for: .touchUpInside)
         button.widthAnchor.constraint(equalToConstant: UX.sidebarButtonSize).isActive = true
         button.heightAnchor.constraint(equalToConstant: UX.sidebarButtonSize).isActive = true
         return button
