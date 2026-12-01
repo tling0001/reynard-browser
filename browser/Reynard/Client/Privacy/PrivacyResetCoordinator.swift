@@ -19,10 +19,10 @@ enum PrivacyResetCoordinator {
     /// Present only after the browser's key window exists.
     static func presentPendingResetBannerIfNeeded() {
         guard isResetBannerPending,
-              UIApplication.shared.connectedScenes
+              let activeWindowScene = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene })
-                .flatMap({ $0.windows })
-                .contains(where: { $0.isKeyWindow }) else { return }
+                .first(where: { $0.activationState == .foregroundActive }),
+              activeWindowScene.windows.contains(where: { $0.isKeyWindow }) else { return }
         isResetBannerPending = false
         showResetToast(message: "Browsing session reset")
     }
@@ -75,7 +75,7 @@ enum PrivacyResetCoordinator {
 
         // Clear first so multiple scenes becoming active cannot repeat the reset.
         defaults.removeObject(forKey: deviceLockPendingKey)
-        reset(reason: "device locked while app was inactive")
+        reset(reason: "device locked while app was inactive", showBannerWhenActive: true)
         return true
     }
 
@@ -83,7 +83,7 @@ enum PrivacyResetCoordinator {
         reset(reason: "app explicitly closed")
     }
 
-    static func reset(reason: String) {
+    static func reset(reason: String, showBannerWhenActive: Bool = false) {
         guard !isResetting else { return }
         isResetting = true
 
@@ -113,10 +113,16 @@ enum PrivacyResetCoordinator {
                     | GeckoStorageClearFlags.authSessions
                 try await GeckoStorageController.clearData(flags: flags)
                 await GeckoStorageController.clearTranslationModelCache()
-                showResetToast(message: "Browsing session reset")
+                if showBannerWhenActive {
+                    isResetBannerPending = true
+                    presentPendingResetBannerIfNeeded()
+                }
             } catch {
                 NSLog("Reynard: failed to clear Gecko browsing data: %@", "\\(error)")
-                showResetToast(message: "Browsing session reset (some data could not be cleared)")
+                if showBannerWhenActive {
+                    isResetBannerPending = true
+                    presentPendingResetBannerIfNeeded()
+                }
             }
         }
     }
