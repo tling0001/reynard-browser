@@ -413,7 +413,6 @@ final class AddressBar: UIView {
         self.delegate = delegate
         self.searchDelegate = searchDelegate
         searchBar.delegate = self
-        textField.delegate = self
         secondaryTrailingButton.setMenuProvider { [weak self] in
             guard let self,
                   let state = self.delegate?.addressBarAudioMenuState(self) else {
@@ -1608,9 +1607,57 @@ extension AddressBar: UIContextMenuInteractionDelegate {
     }
 }
 
-// MARK: - UITextFieldDelegate
+// MARK: - UISearchBarDelegate
 
 extension AddressBar: UISearchBarDelegate {
+    func searchBar(
+        _ searchBar: UISearchBar,
+        shouldChangeTextIn range: NSRange,
+        replacementText string: String
+    ) -> Bool {
+        restoreEditingLayout()
+
+        if case .focusPreview = autocompleteState {
+            clearFocusPreview()
+            let previousText = lastEditingText
+            if string.isEmpty {
+                textField.text = ""
+                lastEditWasDelete = true
+            } else {
+                textField.text = string
+                lastEditWasDelete = false
+            }
+            let currentText = textField.text ?? ""
+            lastEditingText = currentText
+            searchDelegate?.addressBar(self, didChangeText: currentText, previousText: previousText, isDelete: lastEditWasDelete)
+            lastEditWasDelete = false
+            if textField.isFirstResponder {
+                applyState()
+            }
+            return false
+        }
+
+        guard isShowingAutocomplete,
+              string.isEmpty,
+              range.length > 0 else {
+            lastEditWasDelete = string.isEmpty && range.length > 0
+            return true
+        }
+
+        clearAutocomplete()
+        restoreCaretToEnd()
+        lastEditWasDelete = true
+        return false
+    }
+
+    func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
+        textFieldDidBeginEditing(textField)
+    }
+
+    func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
+        textFieldDidEndEditing(textField)
+    }
+
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         textFieldDidChange()
     }
@@ -1618,55 +1665,7 @@ extension AddressBar: UISearchBarDelegate {
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
         _ = submitTextField()
     }
-}
 
-// MARK: - UITextFieldDelegate
-
-extension AddressBar: UITextFieldDelegate {
-    func textField(
-        _ textField: UITextField,
-        shouldChangeCharactersIn range: NSRange,
-        replacementString string: String
-    ) -> Bool {
-        restoreEditingLayout()
-        
-        if case .focusPreview = autocompleteState {
-            clearFocusPreview()
-            let previousText = lastEditingText
-            if string.isEmpty {
-                self.textField.text = ""
-                lastEditWasDelete = true
-            } else {
-                self.textField.text = string
-                lastEditWasDelete = false
-            }
-            let currentText = self.textField.text ?? ""
-            lastEditingText = currentText
-            searchDelegate?.addressBar(self, didChangeText: currentText, previousText: previousText, isDelete: lastEditWasDelete)
-            lastEditWasDelete = false
-            if self.textField.isFirstResponder {
-                applyState()
-            }
-            return false
-        }
-        
-        guard isShowingAutocomplete,
-              string.isEmpty,
-              range.length > 0 else {
-            lastEditWasDelete = string.isEmpty && range.length > 0
-            return true
-        }
-        
-        clearAutocomplete()
-        restoreCaretToEnd()
-        lastEditWasDelete = true
-        return false
-    }
-    
-    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        return submitTextField()
-    }
-    
     private func submitTextField() -> Bool {
         if searchDelegate?.addressBarDidRequestSubmitSelectedSuggestion(self) == true {
             return true
@@ -1685,7 +1684,7 @@ extension AddressBar: UITextFieldDelegate {
         return true
     }
     
-    func textFieldDidBeginEditing(_ textField: UITextField) {
+    private func textFieldDidBeginEditing(_ textField: UITextField) {
         clearKeyCommandHint()
         editingState = .focused
         if let currentText,
@@ -1707,7 +1706,7 @@ extension AddressBar: UITextFieldDelegate {
         }
     }
     
-    func textFieldDidEndEditing(_ textField: UITextField) {
+    private func textFieldDidEndEditing(_ textField: UITextField) {
         usesAutomaticFocusLayout = false
         
         if editingState != .composing {
