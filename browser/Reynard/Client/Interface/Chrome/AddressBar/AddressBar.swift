@@ -351,6 +351,7 @@ final class AddressBar: UIView {
     func configure(delegate: AddressBarDelegate, searchDelegate: AddressBarSearchDelegate, gestureDelegate: AddressBarGestureDelegate) {
         self.delegate = delegate
         self.searchDelegate = searchDelegate
+        searchBar.delegate = self
         textField.delegate = self
         secondaryTrailingButton.setMenuProvider { [weak self] in
             guard let self,
@@ -740,7 +741,6 @@ final class AddressBar: UIView {
         tapGesture.delegate = self
         addGestureRecognizer(tapGesture)
         addressBarContent.addInteraction(UIContextMenuInteraction(delegate: self))
-        textField.addTarget(self, action: #selector(textFieldDidChange), for: .editingChanged)
         leadingButton.addTarget(self, action: #selector(handleReaderButtonTap), for: .touchUpInside)
         leadingButton.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(handleLeadingButtonLongPress)))
         trailingButton.addTarget(self, action: #selector(handleTrailingButtonTap), for: .touchUpInside)
@@ -1490,6 +1490,18 @@ extension AddressBar: UIContextMenuInteractionDelegate {
                 completion(isAvailable)
             }
         }
+    }
+}
+
+// MARK: - UITextFieldDelegate
+
+extension AddressBar: UISearchBarDelegate {
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        textFieldDidChange()
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        _ = submitTextField()
     }
 }
 
