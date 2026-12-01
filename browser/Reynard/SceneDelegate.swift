@@ -14,6 +14,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
+        // Clear persisted tab/session data before the window manager obtains a window ID
+        // and before BrowserViewController attempts session restoration.
+        PrivacyResetCoordinator.resetAtProcessLaunch()
+
         let draggedTabID = connectionOptions.userActivities.lazy.compactMap(\.draggedTabID).first
         let browserWindow = BrowserWindowManager.shared.connect(windowScene, draggedTabID: draggedTabID)
         window = browserWindow.window
