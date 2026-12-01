@@ -877,11 +877,13 @@ final class AddressBar: UIView {
         switch state {
         case .placeholder, .typedText:
             addressLabel.isHidden = true
+            searchBar.isHidden = false
             textField.isHidden = false
         case let .page(displayText):
             addressLabel.attributedText = displayText
             addressLabel.isHidden = false
             textField.isHidden = true
+            searchBar.isHidden = true
         }
     }
     
@@ -1330,7 +1332,7 @@ final class AddressBar: UIView {
         restoreCaret(to: .end)
     }
     
-    private func restoreCaret(to boundary: AddressBarTextField.CursorBoundary) {
+    private func restoreCaret(to boundary: CursorBoundary) {
         let position: UITextPosition
         switch boundary {
         case .start:
