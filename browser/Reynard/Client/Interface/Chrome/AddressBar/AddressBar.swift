@@ -64,6 +64,11 @@ final class AddressBar: UIView {
         case focusPreview
         case suggestion(committedText: String, submissionText: String)
     }
+
+    private enum CursorBoundary {
+        case start
+        case end
+    }
     
     private enum ContentState {
         case placeholder
@@ -230,25 +235,26 @@ final class AddressBar: UIView {
         return button
     }()
     
-    private let textField: AddressBarTextField = {
-        let field = AddressBarTextField()
-        field.translatesAutoresizingMaskIntoConstraints = false
-        field.borderStyle = .none
-        field.backgroundColor = .clear
-        field.textAlignment = .left
-        field.font = UIFont.preferredFont(forTextStyle: .body)
-        field.adjustsFontForContentSizeCategory = true
-        field.leftViewMode = .always
-        (field.leftView as? UIImageView)?.tintColor = UIColor.secondaryLabel
-        field.placeholder = AddressBar.placeholderText
-        field.keyboardType = .webSearch
-        field.autocapitalizationType = .none
-        field.autocorrectionType = .no
-        field.textContentType = .none
-        field.returnKeyType = .go
-        field.clearButtonMode = .whileEditing
-        return field
+    private let searchBar: UISearchBar = {
+        let bar = UISearchBar()
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        bar.searchBarStyle = .minimal
+        bar.backgroundImage = UIImage()
+        bar.placeholder = AddressBar.placeholderText
+        bar.autocapitalizationType = .none
+        bar.autocorrectionType = .no
+        bar.keyboardType = .webSearch
+        bar.returnKeyType = .go
+        bar.searchTextField.textContentType = .none
+        bar.searchTextField.clearButtonMode = .whileEditing
+        bar.searchTextField.font = UIFont.preferredFont(forTextStyle: .body)
+        bar.searchTextField.adjustsFontForContentSizeCategory = true
+        bar.searchTextField.backgroundColor = .clear
+        bar.searchTextField.borderStyle = .none
+        bar.searchTextField.leftView = nil
+        return bar
     }()
+    private var textField: UITextField { searchBar.searchTextField }
     
     private let addressLabel: UILabel = {
         let label = UILabel()
@@ -346,36 +352,6 @@ final class AddressBar: UIView {
         self.delegate = delegate
         self.searchDelegate = searchDelegate
         textField.delegate = self
-        textField.isSuggestionNavigationEnabled = { [weak self] in
-            guard let self else {
-                return false
-            }
-            return self.searchDelegate?.addressBarCanNavigateSuggestions(self) == true
-        }
-        textField.onMoveSuggestionSelection = { [weak self] offset in
-            guard let self else {
-                return
-            }
-            self.searchDelegate?.addressBar(self, didMoveSuggestionSelectionBy: offset)
-        }
-        textField.onSubmit = { [weak self] in
-            guard let self else {
-                return
-            }
-            _ = self.submitTextField()
-        }
-        textField.onMoveCursor = { [weak self] boundary in
-            guard let self else {
-                return
-            }
-            self.moveCursor(to: boundary)
-        }
-        textField.onDismissEditing = { [weak self] in
-            guard let self else {
-                return
-            }
-            self.searchDelegate?.addressBarDidTapDismiss(self)
-        }
         secondaryTrailingButton.setMenuProvider { [weak self] in
             guard let self,
                   let state = self.delegate?.addressBarAudioMenuState(self) else {
@@ -663,7 +639,7 @@ final class AddressBar: UIView {
         addressBarContent.addSubview(leadingButton)
         addressBarContent.addSubview(secondaryTrailingButton)
         addressBarContent.addSubview(trailingButton)
-        addressBarContent.addSubview(textField)
+        addressBarContent.addSubview(searchBar)
         addressBarContent.addSubview(autocompleteButton)
         addressBarContent.addSubview(addressLabel)
         addressBarContent.addSubview(autocompleteLabel)
@@ -724,8 +700,8 @@ final class AddressBar: UIView {
             secondaryTrailingButtonWidthConstraint,
             secondaryTrailingButton.heightAnchor.constraint(equalTo: trailingButton.heightAnchor),
             
-            textField.topAnchor.constraint(equalTo: addressBarContent.topAnchor),
-            textField.bottomAnchor.constraint(equalTo: addressBarContent.bottomAnchor),
+            searchBar.topAnchor.constraint(equalTo: addressBarContent.topAnchor),
+            searchBar.bottomAnchor.constraint(equalTo: addressBarContent.bottomAnchor),
             
             autocompleteButton.leadingAnchor.constraint(equalTo: textField.leadingAnchor),
             autocompleteButton.trailingAnchor.constraint(equalTo: textField.trailingAnchor, constant: -UX.addressBarAutocompleteTrailingInset),
@@ -746,11 +722,11 @@ final class AddressBar: UIView {
             progressView.heightAnchor.constraint(equalToConstant: UX.addressBarLoadingProgressHeight),
         ])
         
-        textLeadingToButtonConstraint = textField.leadingAnchor.constraint(equalTo: leadingButton.trailingAnchor, constant: UX.addressBarButtonToTextSpacing)
-        textLeadingToBackgroundConstraint = textField.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor, constant: UX.addressBarContentHorizontalInset)
-        textTrailingToButtonConstraint = textField.trailingAnchor.constraint(equalTo: trailingButton.leadingAnchor, constant: -UX.addressBarButtonToTextSpacing)
-        textTrailingToSecondaryButtonConstraint = textField.trailingAnchor.constraint(equalTo: secondaryTrailingButton.leadingAnchor, constant: -UX.addressBarButtonToTextSpacing)
-        textTrailingToBackgroundConstraint = textField.trailingAnchor.constraint(equalTo: addressBarContent.trailingAnchor, constant: -UX.addressBarContentHorizontalInset)
+        textLeadingToButtonConstraint = searchBar.leadingAnchor.constraint(equalTo: leadingButton.trailingAnchor, constant: UX.addressBarButtonToTextSpacing)
+        textLeadingToBackgroundConstraint = searchBar.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor, constant: UX.addressBarContentHorizontalInset)
+        textTrailingToButtonConstraint = searchBar.trailingAnchor.constraint(equalTo: trailingButton.leadingAnchor, constant: -UX.addressBarButtonToTextSpacing)
+        textTrailingToSecondaryButtonConstraint = searchBar.trailingAnchor.constraint(equalTo: secondaryTrailingButton.leadingAnchor, constant: -UX.addressBarButtonToTextSpacing)
+        textTrailingToBackgroundConstraint = searchBar.trailingAnchor.constraint(equalTo: addressBarContent.trailingAnchor, constant: -UX.addressBarContentHorizontalInset)
         labelLeadingToButtonConstraint = addressLabel.leadingAnchor.constraint(equalTo: leadingButton.trailingAnchor, constant: UX.addressBarButtonToTextSpacing)
         labelLeadingToBackgroundConstraint = addressLabel.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor, constant: UX.addressBarContentHorizontalInset)
         labelTrailingToButtonConstraint = addressLabel.trailingAnchor.constraint(equalTo: trailingButton.leadingAnchor, constant: -UX.addressBarButtonToTextSpacing)
@@ -1209,7 +1185,7 @@ final class AddressBar: UIView {
         }
     }
     
-    private func moveCursor(to boundary: AddressBarTextField.CursorBoundary) {
+    private func moveCursor(to boundary: CursorBoundary) {
         switch autocompleteState {
         case .focusPreview:
             clearFocusPreview()
@@ -1344,12 +1320,7 @@ final class AddressBar: UIView {
     }
     
     private func updateAutocompletePresentation() {
-        textField.isAutocompleteActive = isShowingOverlay
-        if case .focusPreview = autocompleteState {
-            textField.isFocusPreviewActive = true
-        } else {
-            textField.isFocusPreviewActive = false
-        }
+        
         textField.textColor = isShowingOverlay ? .clear : .label
         textField.tintColor = isShowingOverlay ? .clear : tintColor
         autocompleteButton.isHidden = !isShowingOverlay
