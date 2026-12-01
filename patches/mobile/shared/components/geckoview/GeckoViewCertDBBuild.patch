@@ -1,7 +1,7 @@
 diff --git a/mobile/shared/components/geckoview/moz.build b/mobile/shared/components/geckoview/moz.build
 --- a/mobile/shared/components/geckoview/moz.build
 +++ b/mobile/shared/components/geckoview/moz.build
-@@ -29,6 +29,7 @@
+@@ -29,4 +29,5 @@
      "GeckoViewPush.sys.mjs",
      "GeckoViewServiceWorker.sys.mjs",
      "GeckoViewStartup.sys.mjs",
