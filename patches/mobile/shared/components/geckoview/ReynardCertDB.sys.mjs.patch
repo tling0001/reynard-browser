@@ -13,6 +13,8 @@ new file mode 100644
 +        case "Reynard:CertDB:Import": {
 +          const imported = [];
 +          for (const base64 of data?.certificates ?? []) {
++            const candidate = certDB.constructX509FromBase64(base64);
++            if (!(candidate.certType & candidate.CA_CERT)) throw new Error("Only CA certificates can be imported as trust anchors");
 +            const cert = certDB.addCertFromBase64(base64, "CT,,");
 +            imported.push({ dbKey: cert.dbKey, subject: cert.subjectName });
 +          }
