@@ -13,6 +13,7 @@ struct PrivacySettingsSection {
         case httpsOnlyMode
         case dnsOverHTTPS
         case trackingProtection
+        case trustedCertificates
     }
     
     var rowCount: Int {
@@ -33,6 +34,8 @@ struct PrivacySettingsSection {
             return SettingsViewUtils.disclosureCell(title: NSLocalizedString("DNS over HTTPS", tableName: "SettingsLocalizable", comment: ""))
         case .trackingProtection:
             return SettingsViewUtils.disclosureCell(title: NSLocalizedString("Tracking Protection", comment: ""))
+        case .trustedCertificates:
+            return SettingsViewUtils.disclosureCell(title: NSLocalizedString("Trusted Certificates", comment: ""))
         }
     }
     
@@ -53,6 +56,9 @@ struct PrivacySettingsSection {
             viewController.navigationController?.pushViewController(destination, animated: true)
         case .trackingProtection:
             let destination = TrackingProtectionPreferencesViewController()
+            viewController.navigationController?.pushViewController(destination, animated: true)
+        case .trustedCertificates:
+            let destination = CertificateTrustViewController()
             viewController.navigationController?.pushViewController(destination, animated: true)
         }
     }
