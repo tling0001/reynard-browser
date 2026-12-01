@@ -255,6 +255,35 @@ final class AddressBar: UIView {
         return bar
     }()
     private var textField: UITextField { searchBar.searchTextField }
+
+    private lazy var dismissEditingKeyCommand: UIKeyCommand = {
+        let command = UIKeyCommand(
+            input: UIKeyCommand.inputEscape,
+            modifierFlags: [],
+            action: #selector(handleDismissEditingKeyCommand(_:))
+        )
+        if #available(iOS 15.0, *) {
+            command.wantsPriorityOverSystemBehavior = true
+        }
+        return command
+    }()
+
+    private lazy var moveSuggestionUpKeyCommand = makeAddressBarKeyCommand(
+        input: UIKeyCommand.inputUpArrow,
+        action: #selector(moveSuggestionSelectionUp(_:))
+    )
+    private lazy var moveSuggestionDownKeyCommand = makeAddressBarKeyCommand(
+        input: UIKeyCommand.inputDownArrow,
+        action: #selector(moveSuggestionSelectionDown(_:))
+    )
+    private lazy var moveAutocompleteToStartKeyCommand = makeAddressBarKeyCommand(
+        input: UIKeyCommand.inputLeftArrow,
+        action: #selector(moveAutocompleteCursorToStart(_:))
+    )
+    private lazy var moveAutocompleteToEndKeyCommand = makeAddressBarKeyCommand(
+        input: UIKeyCommand.inputRightArrow,
+        action: #selector(moveAutocompleteCursorToEnd(_:))
+    )
     
     private let addressLabel: UILabel = {
         let label = UILabel()
@@ -337,6 +366,23 @@ final class AddressBar: UIView {
     
     override func resignFirstResponder() -> Bool {
         return textField.resignFirstResponder()
+    }
+
+    // The search text field remains the first responder. These commands live on
+    // its responder-chain parent so the native UISearchBar can keep its own field.
+    override var keyCommands: [UIKeyCommand]? {
+        guard textField.isFirstResponder else {
+            return super.keyCommands
+        }
+
+        var commands = (super.keyCommands ?? []) + [dismissEditingKeyCommand]
+        if searchDelegate?.addressBarCanNavigateSuggestions(self) == true {
+            commands += [moveSuggestionUpKeyCommand, moveSuggestionDownKeyCommand]
+        }
+        if isShowingOverlay {
+            commands += [moveAutocompleteToStartKeyCommand, moveAutocompleteToEndKeyCommand]
+        }
+        return commands
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -1187,6 +1233,36 @@ final class AddressBar: UIView {
         }
     }
     
+    private func makeAddressBarKeyCommand(input: String, action: Selector) -> UIKeyCommand {
+        let command = UIKeyCommand(input: input, modifierFlags: [], action: action)
+        if #available(iOS 15.0, *) {
+            command.wantsPriorityOverSystemBehavior = true
+        }
+        return command
+    }
+
+    @objc private func handleDismissEditingKeyCommand(_ command: UIKeyCommand) {
+        searchDelegate?.addressBarDidTapDismiss(self)
+    }
+
+    @objc private func moveSuggestionSelectionUp(_ command: UIKeyCommand) {
+        textField.unmarkText()
+        searchDelegate?.addressBar(self, didMoveSuggestionSelectionBy: -1)
+    }
+
+    @objc private func moveSuggestionSelectionDown(_ command: UIKeyCommand) {
+        textField.unmarkText()
+        searchDelegate?.addressBar(self, didMoveSuggestionSelectionBy: 1)
+    }
+
+    @objc private func moveAutocompleteCursorToStart(_ command: UIKeyCommand) {
+        moveCursor(to: .start)
+    }
+
+    @objc private func moveAutocompleteCursorToEnd(_ command: UIKeyCommand) {
+        moveCursor(to: .end)
+    }
+
     private func moveCursor(to boundary: CursorBoundary) {
         switch autocompleteState {
         case .focusPreview:
