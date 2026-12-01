@@ -1293,12 +1293,16 @@ final class AddressBar: UIView {
             return
         }
         UIPasteboard.general.string = text
-        let range = NSRange(location: 0, length: text.utf16.count)
-        _ = self.textField(
-            textField,
-            shouldChangeCharactersIn: range,
-            replacementString: ""
-        )
+        clearFocusPreview()
+        let previousText = lastEditingText
+        textField.text = ""
+        lastEditWasDelete = true
+        lastEditingText = ""
+        searchDelegate?.addressBar(self, didChangeText: "", previousText: previousText, isDelete: true)
+        lastEditWasDelete = false
+        if textField.isFirstResponder {
+            applyState()
+        }
     }
 
     private func moveCursor(to boundary: CursorBoundary) {
