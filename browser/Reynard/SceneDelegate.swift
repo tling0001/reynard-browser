@@ -89,7 +89,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return nil
         }
         
-        if scheme == "http" || scheme == "https" {
+        if scheme == "http" || scheme == "https" || scheme == "file" {
             return incomingURL
         }
         
