@@ -15,15 +15,44 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
         let draggedTabID = connectionOptions.userActivities.lazy.compactMap(\.draggedTabID).first
-        let browserWindow = BrowserWindowManager.shared.connect(windowScene, draggedTabID: draggedTabID)
+        let shortcutActivity = connectionOptions.userActivities.first {
+            $0.activityType == BrowserWindowManager.webAppActivityType
+        }
+        let shortcutID = shortcutActivity?.userInfo?["shortcutID"] as? String
+        let savedShortcut = shortcutID.flatMap(UUID.init(uuidString:)).flatMap {
+            SavedWebAppStore.shared.app(withID: $0)
+        }
+        let browserWindow = BrowserWindowManager.shared.connect(
+            windowScene,
+            draggedTabID: draggedTabID,
+            standaloneShortcut: savedShortcut
+        )
         window = browserWindow.window
         self.browserWindow = browserWindow
         
         handleIncomingURLContexts(connectionOptions.urlContexts)
+        if connectionOptions.shortcutItem?.type == BrowserWindowManager.appsQuickActionType {
+            DispatchQueue.main.async {
+                BrowserWindowManager.shared.presentAppsScreen()
+            }
+        }
     }
     
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         handleIncomingURLContexts(URLContexts)
+    }
+
+    func windowScene(
+        _ windowScene: UIWindowScene,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        guard shortcutItem.type == BrowserWindowManager.appsQuickActionType else {
+            completionHandler(false)
+            return
+        }
+        BrowserWindowManager.shared.presentAppsScreen()
+        completionHandler(true)
     }
     
     func sceneDidDisconnect(_ scene: UIScene) {
