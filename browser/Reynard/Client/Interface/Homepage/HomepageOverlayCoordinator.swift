@@ -155,7 +155,7 @@ final class HomepageOverlayCoordinator {
         }
     }
     
-    private func dismiss(animated: Bool) {
+    private func dismiss(animated: Bool, completion: (() -> Void)? = nil) {
         var dismissalsRemaining = 2
         let finishDismissal = { [weak self] in
             dismissalsRemaining -= 1
@@ -163,6 +163,7 @@ final class HomepageOverlayCoordinator {
                 return
             }
             self?.toolbarController.unlock(for: .homepageOverlay)
+            completion?()
         }
         overlayCoordinator.dismiss(
             .homepage,
@@ -372,6 +373,14 @@ extension HomepageOverlayCoordinator: HomepageSectionDelegate {
         overlayCoordinator.clearAddressBarScrollDismissal(for: .homepage)
         browserChrome.addressBar.setEditingState(.inactive)
         delegate?.updateHomepageLayout(animated: true, duration: UX.layoutAnimationDuration)
+        if url.scheme == "reynard", url.host == "apps" {
+            delegate?.endHomepageEditing()
+            presentationIntent = .inactive
+            dismiss(animated: true) {
+                BrowserWindowManager.shared.presentAppsScreen()
+            }
+            return
+        }
         delegate?.openURLFromHomepage(url, disposition: disposition)
         delegate?.endHomepageEditing()
         presentationIntent = .inactive
