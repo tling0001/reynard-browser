@@ -65,6 +65,7 @@ final class BookmarkStore {
     
     private static let defaultFavoriteBookmarks: [(title: String, urlString: String)] = [
         ("Apple", "https://www.apple.com/"),
+        ("Apps", "reynard://apps"),
         ("Google", "https://www.google.com/"),
         ("Facebook", "https://facebook.com/"),
         ("Reddit", "https://www.reddit.com/"),
@@ -121,6 +122,7 @@ final class BookmarkStore {
             if isEmptyDatabase {
                 seedDefaultBookmarksLocked()
             }
+            ensureAppsBookmarkLocked()
         }
     }
     
@@ -564,6 +566,42 @@ final class BookmarkStore {
         )
     }
     
+    private func ensureAppsBookmarkLocked() {
+        guard let appsURL = URL(string: "reynard://apps"),
+              bookmarkSnapshotLocked(url: appsURL) == nil,
+              let favoritesFolder = folderRecordLocked(guid: Constants.favoritesFolderGUID) else {
+            return
+        }
+
+        let bookmarkGUID = makeGUID()
+        let timestamp = Date()
+        let placementIndex = nextChildIndexLocked(parentGUID: favoritesFolder.guid)
+        guard beginTransactionLocked() else { return }
+
+        guard insertNodeLocked(
+            guid: bookmarkGUID,
+            type: .bookmark,
+            dateAdded: timestamp,
+            parentGUID: favoritesFolder.guid,
+            parentName: favoritesFolder.title,
+            title: "Apps",
+            url: appsURL
+        ), insertStructureEntryLocked(
+            parentGUID: favoritesFolder.guid,
+            childGUID: bookmarkGUID,
+            index: placementIndex
+        ) else {
+            rollbackTransactionLocked()
+            return
+        }
+
+        guard commitTransactionLocked() else {
+            rollbackTransactionLocked()
+            return
+        }
+        postDidChange()
+    }
+
     private func seedDefaultBookmarksLocked() {
         guard let rootFolder = folderRecordLocked(guid: Constants.rootFolderGUID) else {
             return
