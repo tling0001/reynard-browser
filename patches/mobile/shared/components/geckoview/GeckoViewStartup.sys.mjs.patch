@@ -14,7 +14,7 @@ index 51d5b749c7b1..700e97b01ecd 100644
            ],
          });
  
-@@ -337,6 +342,23 @@ export class GeckoViewStartup {
+@@ -337,6 +342,29 @@ export class GeckoViewStartup {
            ged: ["GeckoView:Autofill:GetAddressStructure"],
          });
 +
