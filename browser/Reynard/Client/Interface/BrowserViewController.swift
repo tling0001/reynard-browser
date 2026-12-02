@@ -523,7 +523,9 @@ final class BrowserViewController: UIViewController {
                         return
                     }
                     
-                    if activityType == BookmarkActivity.identifier {
+                    if activityType == CreateShortcutActivity.identifier {
+                        self.presentCreateShortcut(for: url, title: tab.title, icon: tab.favicon)
+                    } else if activityType == BookmarkActivity.identifier {
                         self.presentBookmarkEditor(addToFavorites: false)
                     } else if activityType == AddToFavoritesActivity.identifier {
                         self.presentBookmarkEditor(addToFavorites: true)
