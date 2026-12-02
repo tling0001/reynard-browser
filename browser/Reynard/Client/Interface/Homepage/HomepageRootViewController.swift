@@ -341,6 +341,8 @@ final class HomepageRootViewController: UIViewController {
         
         return sections.filter { section in
             switch section {
+            case .recommendation(.donation):
+                return false
             case .privateBrowsing:
                 return isPrivateBrowsing
             case .favorites:
