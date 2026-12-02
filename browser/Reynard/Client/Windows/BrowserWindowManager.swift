@@ -9,6 +9,8 @@ import UIKit
 
 final class BrowserWindowManager {
     static let shared = BrowserWindowManager()
+    static let appsQuickActionType = "com.minh-ton.Reynard.quick-action.apps"
+    static let webAppActivityType = "com.minh-ton.Reynard.open-web-app"
     
     private let tabStore = TabManagementStore.shared
     private var windows: [BrowserWindow] = []
@@ -29,7 +31,11 @@ final class BrowserWindowManager {
     
     // MARK: - Window Lifecycle
     
-    func connect(_ windowScene: UIWindowScene, draggedTabID: UUID?) -> BrowserWindow {
+    func connect(
+        _ windowScene: UIWindowScene,
+        draggedTabID: UUID?,
+        standaloneShortcut: SavedWebApp? = nil
+    ) -> BrowserWindow {
         if windows.isEmpty {
             removeDiscardedWindows()
         }
@@ -43,7 +49,11 @@ final class BrowserWindowManager {
             startup = TabStartup(windowID: tabStore.windowID(forSceneID: sceneID), transfer: nil)
         }
         
-        let window = BrowserWindow(windowScene: windowScene, startup: startup)
+        let window = BrowserWindow(
+            windowScene: windowScene,
+            startup: startup,
+            standaloneShortcut: standaloneShortcut
+        )
         windows.append(window)
         return window
     }
@@ -55,6 +65,29 @@ final class BrowserWindowManager {
         windows.insert(windows.remove(at: index), at: 0)
     }
     
+    func presentAppsScreen() {
+        guard let window = windows.first else { return }
+        window.browser.presentAppsScreen()
+    }
+
+    func openWebApp(_ app: SavedWebApp) {
+        guard let url = URL(string: app.urlString) else { return }
+        if app.launchesAsApp {
+            let activity = NSUserActivity(activityType: Self.webAppActivityType)
+            activity.title = app.title
+            activity.userInfo = ["shortcutID": app.id.uuidString]
+            UIApplication.shared.requestSceneSessionActivation(
+                nil,
+                userActivity: activity,
+                options: nil,
+                errorHandler: nil
+            )
+        } else {
+            // Windows are kept most-recently-focused first by activate(_:).
+            windows.first?.openExternalURL(url)
+        }
+    }
+
     func disconnect(_ window: BrowserWindow) {
         windows.removeAll { $0 === window }
         window.browser.tabManager.discardAllTabs()
