@@ -1,6 +1,6 @@
 diff --git a/mobile/shared/components/geckoview/moz.build b/mobile/shared/components/geckoview/moz.build
 --- a/mobile/shared/components/geckoview/moz.build
 +++ b/mobile/shared/components/geckoview/moz.build
-@@ -32,1 +32,2 @@
-     "LoginStorageDelegate.sys.mjs",
+@@ -33,1 +33,2 @@
+     "PromptCollection.sys.mjs",
 +    "ReynardCertDB.sys.mjs",
