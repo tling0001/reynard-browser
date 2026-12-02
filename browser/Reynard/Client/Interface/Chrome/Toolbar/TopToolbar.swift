@@ -139,6 +139,7 @@ final class TopToolbar: UIView {
     
     override func layoutSubviews() {
         super.layoutSubviews()
+        updateAddressBarSpacing()
     }
     
     // MARK: - Layout
@@ -150,8 +151,8 @@ final class TopToolbar: UIView {
         }
         if standardAddressBarConstraints.isEmpty {
             standardAddressBarConstraints = [
-                addressBar.leadingAnchor.constraint(equalTo: leadingButtons.trailingAnchor, constant: UX.topToolbarAddressBarSpacing),
-                addressBar.trailingAnchor.constraint(equalTo: trailingButtons.leadingAnchor, constant: -UX.topToolbarAddressBarSpacing),
+                addressBar.leadingAnchor.constraint(equalTo: leadingButtons.trailingAnchor, constant: 0),
+                addressBar.trailingAnchor.constraint(equalTo: trailingButtons.leadingAnchor, constant: 0),
                 addressBar.topAnchor.constraint(equalTo: contentView.topAnchor, constant: UX.topToolbarAddressBarVerticalSpacing),
                 addressBar.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -UX.topToolbarAddressBarVerticalSpacing),
             ]
@@ -416,6 +417,18 @@ final class TopToolbar: UIView {
             trailingWidthConstraint,
             trailingButtons.heightAnchor.constraint(equalToConstant: UX.topToolbarButtonStackHeight),
         ])
+    }
+    
+    private func updateAddressBarSpacing() {
+        guard !standardAddressBarConstraints.isEmpty, layoutState == .standard else {
+            return
+        }
+
+        // Scale the gap with the available toolbar width so compact landscape
+        // layouts stay usable while wider layouts get more breathing room.
+        let spacing = min(24, max(8, bounds.width * 0.018))
+        standardAddressBarConstraints[0].constant = spacing
+        standardAddressBarConstraints[1].constant = -spacing
     }
     
     private func configureObservers() {
