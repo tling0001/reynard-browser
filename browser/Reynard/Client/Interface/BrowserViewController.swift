@@ -67,6 +67,7 @@ final class BrowserViewController: UIViewController {
     
     weak var fullscreenSession: GeckoSession?
     private let allowsSidebarHosting: Bool
+    private let standaloneURL: URL?
     private(set) var startup: TabStartup?
     private var shouldRestoreContentFocus = false
     private(set) var browserLayout = BrowserLayout.initial(
@@ -185,9 +186,10 @@ final class BrowserViewController: UIViewController {
         ) ?? .portrait
     }
     
-    init(canHostSidebar: Bool = true, startup: TabStartup?) {
+    init(canHostSidebar: Bool = true, startup: TabStartup?, standaloneURL: URL? = nil) {
         self.allowsSidebarHosting = canHostSidebar
         self.startup = startup
+        self.standaloneURL = standaloneURL
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -222,6 +224,9 @@ final class BrowserViewController: UIViewController {
         if let startup {
             tabManager.createInitialTab(startup)
             self.startup = nil
+        }
+        if let standaloneURL, let selectedTab = tabManager.selectedTab {
+            tabManager.browse(to: standaloneURL.absoluteString, in: selectedTab)
         }
         tabOverview.restoreMode(TabOverview.Mode(tabMode: tabManager.selectedTabMode))
         refreshAddressBar()
@@ -368,6 +373,8 @@ final class BrowserViewController: UIViewController {
         view.addSubview(contentView)
         view.addSubview(browserChrome)
         view.addSubview(tabOverview)
+        browserChrome.isHidden = standaloneURL != nil
+        tabOverview.isHidden = standaloneURL != nil
         contentView.configureLayout(
             topAnchor: view.topAnchor,
             bottomAnchor: view.bottomAnchor
@@ -507,6 +514,7 @@ final class BrowserViewController: UIViewController {
                 applicationActivities: [
                     BookmarkActivity(url: url),
                     AddToFavoritesActivity(url: url),
+                    CreateShortcutActivity(url: url),
                     FindInPageActivity(url: url),
                     PagePrintActivity(session: tab.session, jobName: tab.title)
                 ],
@@ -691,6 +699,20 @@ final class BrowserViewController: UIViewController {
     }
     
     func applyBrowserLayout(animated: Bool = false) {
+        if standaloneURL != nil {
+            browserChrome.isHidden = true
+            tabOverview.isHidden = true
+            contentView.applyLayout(
+                ContentView.LayoutState(mode: .fullscreen),
+                topAnchor: view.topAnchor,
+                bottomAnchor: view.bottomAnchor
+            )
+            tabBar.setVisibility(.hidden, animated: false)
+            setNeedsStatusBarAppearanceUpdate()
+            return
+        }
+        browserChrome.isHidden = false
+        tabOverview.isHidden = false
         if isShowingFullscreenMedia {
             applyFullscreenLayout()
         } else {
@@ -750,7 +772,7 @@ final class BrowserViewController: UIViewController {
     }
     
     var targetTabBarVisibility: TabBar.Visibility {
-        guard browserLayout.chromeMode == .pad else {
+        guard standaloneURL == nil, browserLayout.chromeMode == .pad else {
             return .hidden
         }
         
