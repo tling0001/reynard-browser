@@ -11,6 +11,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         JITController.shared.startBackgroundAudioIfNeeded()
+        application.shortcutItems = [
+            UIApplicationShortcutItem(
+                type: BrowserWindowManager.appsQuickActionType,
+                localizedTitle: NSLocalizedString("Apps", comment: ""),
+                localizedSubtitle: nil,
+                icon: UIApplicationShortcutIcon(systemImageName: "square.grid.2x2"),
+                userInfo: nil
+            )
+        ]
         return true
     }
     
