@@ -39,6 +39,7 @@
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).UserActivity.create-window</string>
 		<string>com.minh-ton.Reynard.open-web-app</string>
+		<string>com.minh-ton.Reynard.open-apps-screen</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
