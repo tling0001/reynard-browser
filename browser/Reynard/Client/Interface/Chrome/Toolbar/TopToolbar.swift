@@ -16,7 +16,6 @@ final class TopToolbar: UIView {
         static let topToolbarTrailingButtonWidth: CGFloat = 44
         static let topToolbarHorizontalInset: CGFloat = 12
         static let topToolbarButtonSpacing: CGFloat = 12
-        static let topToolbarAddressBarSpacing: CGFloat = 12
         static let topToolbarAddressBarVerticalSpacing: CGFloat = 8
         static let backgroundViewHorizontalExtension: CGFloat = 16
         static let borderWidth: CGFloat = 0.5
