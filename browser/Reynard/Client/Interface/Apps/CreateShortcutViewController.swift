@@ -11,6 +11,7 @@ final class CreateShortcutViewController: UIViewController, UIImagePickerControl
     private let titleField = UITextField()
     private let launchAsAppSwitch = UISwitch()
     private let launchAsAppLabel = UILabel()
+    private static let skipConfirmationKey = "com.minh-ton.Reynard.skipShortcutCreationConfirmation"
 
     init(url: URL, title: String, icon: UIImage?, onCreated: ((SavedWebApp) -> Void)? = nil) {
         pageURL = url
@@ -27,7 +28,16 @@ final class CreateShortcutViewController: UIViewController, UIImagePickerControl
         title = NSLocalizedString("Create Shortcut", comment: "")
         view.backgroundColor = .systemGroupedBackground
         navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Create", comment: ""), style: .done, target: self, action: #selector(createShortcut))
+
+        let createButton = UIButton(type: .system)
+        var configuration = UIButton.Configuration.filled()
+        configuration.title = NSLocalizedString("Create", comment: "")
+        configuration.baseBackgroundColor = .systemBlue
+        configuration.baseForegroundColor = .white
+        configuration.cornerStyle = .medium
+        createButton.configuration = configuration
+        createButton.addTarget(self, action: #selector(createShortcut), for: .touchUpInside)
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: createButton)
         buildInterface()
     }
 
@@ -145,6 +155,23 @@ final class CreateShortcutViewController: UIViewController, UIImagePickerControl
     }
 
     @objc private func createShortcut() {
+        guard UserDefaults.standard.bool(forKey: Self.skipConfirmationKey) else {
+            let confirmation = ShortcutCreationConfirmationViewController()
+            confirmation.onContinue = { [weak self] dontShowAgain in
+                if dontShowAgain {
+                    UserDefaults.standard.set(true, forKey: Self.skipConfirmationKey)
+                }
+                self?.saveShortcut()
+            }
+            confirmation.modalPresentationStyle = .overFullScreen
+            confirmation.modalTransitionStyle = .crossDissolve
+            present(confirmation, animated: true)
+            return
+        }
+        saveShortcut()
+    }
+
+    private func saveShortcut() {
         let name = titleField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let shortcut = SavedWebApp(
             title: name.isEmpty ? (pageURL.host ?? pageURL.absoluteString) : name,
@@ -157,16 +184,146 @@ final class CreateShortcutViewController: UIViewController, UIImagePickerControl
 
         let alert = UIAlertController(
             title: NSLocalizedString("Shortcut Created", comment: ""),
-            message: NSLocalizedString("To access your shortcut, press and hold the Reynard icon on your Home Screen, then tap Apps.", comment: ""),
+            message: NSLocalizedString("Would you like to open the Apps screen now? You can also find it later by pressing and holding the Reynard icon on your Home Screen and choosing Apps.", comment: ""),
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: NSLocalizedString("OK", comment: ""), style: .default) { [weak self] _ in
+        alert.view.tintColor = .systemBlue
+        let openApps = UIAlertAction(title: NSLocalizedString("Yes", comment: ""), style: .default) { [weak self] _ in
+            self?.dismiss(animated: true) {
+                BrowserWindowManager.shared.openAppsScreenInNewWindow()
+            }
+        }
+        let notNow = UIAlertAction(title: NSLocalizedString("No", comment: ""), style: .cancel) { [weak self] _ in
             self?.dismiss(animated: true)
-        })
+        }
+        alert.addAction(notNow)
+        alert.addAction(openApps)
+        alert.preferredAction = openApps
         present(alert, animated: true)
     }
 
     @objc private func cancel() {
         dismiss(animated: true)
+    }
+}
+
+@MainActor
+private final class ShortcutCreationConfirmationViewController: UIViewController {
+    var onContinue: ((Bool) -> Void)?
+    private var dontShowAgain = false
+    private let checkboxButton = UIButton(type: .system)
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.38)
+
+        let card = UIView()
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.backgroundColor = .secondarySystemGroupedBackground
+        card.layer.cornerRadius = 22
+        card.layer.cornerCurve = .continuous
+
+        let titleLabel = UILabel()
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = NSLocalizedString("Create this shortcut?", comment: "")
+        titleLabel.font = .systemFont(ofSize: 20, weight: .semibold)
+        titleLabel.textColor = .label
+
+        let messageLabel = UILabel()
+        messageLabel.translatesAutoresizingMaskIntoConstraints = false
+        messageLabel.text = NSLocalizedString("Reynard will save this website to your Apps collection. You can change its icon and launch behavior later by creating another shortcut.", comment: "")
+        messageLabel.font = .preferredFont(forTextStyle: .body)
+        messageLabel.textColor = .secondaryLabel
+        messageLabel.numberOfLines = 0
+
+        checkboxButton.translatesAutoresizingMaskIntoConstraints = false
+        checkboxButton.contentHorizontalAlignment = .leading
+        checkboxButton.addTarget(self, action: #selector(toggleDontShowAgain), for: .touchUpInside)
+        updateCheckbox()
+
+        let checkboxLabel = UILabel()
+        checkboxLabel.translatesAutoresizingMaskIntoConstraints = false
+        checkboxLabel.text = NSLocalizedString("Don't show this again", comment: "")
+        checkboxLabel.font = .preferredFont(forTextStyle: .subheadline)
+        checkboxLabel.textColor = .label
+        checkboxLabel.isUserInteractionEnabled = true
+        checkboxLabel.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(toggleDontShowAgain)))
+
+        let checkboxRow = UIStackView(arrangedSubviews: [checkboxButton, checkboxLabel])
+        checkboxRow.translatesAutoresizingMaskIntoConstraints = false
+        checkboxRow.axis = .horizontal
+        checkboxRow.alignment = .center
+        checkboxRow.spacing = 8
+
+        let cancelButton = UIButton(type: .system)
+        cancelButton.translatesAutoresizingMaskIntoConstraints = false
+        cancelButton.setTitle(NSLocalizedString("Cancel", comment: ""), for: .normal)
+        cancelButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        cancelButton.addTarget(self, action: #selector(cancel), for: .touchUpInside)
+
+        let continueButton = UIButton(type: .system)
+        continueButton.translatesAutoresizingMaskIntoConstraints = false
+        var configuration = UIButton.Configuration.filled()
+        configuration.title = NSLocalizedString("Continue", comment: "")
+        configuration.baseBackgroundColor = .systemBlue
+        configuration.baseForegroundColor = .white
+        configuration.cornerStyle = .medium
+        continueButton.configuration = configuration
+        continueButton.addTarget(self, action: #selector(continueCreation), for: .touchUpInside)
+
+        let buttons = UIStackView(arrangedSubviews: [cancelButton, continueButton])
+        buttons.translatesAutoresizingMaskIntoConstraints = false
+        buttons.axis = .horizontal
+        buttons.distribution = .fillEqually
+        buttons.spacing = 12
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, messageLabel, checkboxRow, buttons])
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.spacing = 18
+
+        view.addSubview(card)
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            card.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            card.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
+            card.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
+            card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            card.widthAnchor.constraint(lessThanOrEqualToConstant: 360),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 24),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -22),
+            checkboxButton.widthAnchor.constraint(equalToConstant: 28),
+            checkboxButton.heightAnchor.constraint(equalToConstant: 28),
+            buttons.heightAnchor.constraint(equalToConstant: 48)
+        ])
+    }
+
+    private func updateCheckbox() {
+        checkboxButton.setImage(
+            UIImage(systemName: dontShowAgain ? "checkmark.square.fill" : "square"),
+            for: .normal
+        )
+        checkboxButton.tintColor = dontShowAgain ? .systemBlue : .secondaryLabel
+        checkboxButton.accessibilityLabel = NSLocalizedString("Don't show this again", comment: "")
+        checkboxButton.accessibilityValue = dontShowAgain ? NSLocalizedString("Checked", comment: "") : NSLocalizedString("Unchecked", comment: "")
+    }
+
+    @objc private func toggleDontShowAgain() {
+        dontShowAgain.toggle()
+        updateCheckbox()
+    }
+
+    @objc private func cancel() {
+        dismiss(animated: true)
+    }
+
+    @objc private func continueCreation() {
+        let callback = onContinue
+        let selectedDontShowAgain = dontShowAgain
+        dismiss(animated: true) {
+            callback?(selectedDontShowAgain)
+        }
     }
 }
