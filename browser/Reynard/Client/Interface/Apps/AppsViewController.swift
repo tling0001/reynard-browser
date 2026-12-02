@@ -124,9 +124,26 @@ private final class AppsGridCell: UICollectionViewCell {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func configure(with app: SavedWebApp) {
-        iconView.image = app.iconData.flatMap(UIImage.init(data:)) ?? UIImage(systemName: "globe")
+        iconView.image = app.iconData.flatMap { UIImage(data: $0) } ?? UIImage(systemName: "globe")
         iconView.tintColor = app.iconData == nil ? .secondaryLabel : nil
         titleLabel.text = app.title
         accessibilityLabel = app.title
+    }
+}
+
+
+extension BrowserViewController {
+    func presentAppsScreen() {
+        let controller = AppsViewController()
+        let navigationController = UINavigationController(rootViewController: controller)
+        navigationController.modalPresentationStyle = .pageSheet
+        present(navigationController, animated: true)
+    }
+
+    func presentCreateShortcut(for url: URL, title: String, icon: UIImage?) {
+        let controller = CreateShortcutViewController(url: url, title: title, icon: icon)
+        let navigationController = UINavigationController(rootViewController: controller)
+        navigationController.modalPresentationStyle = .formSheet
+        present(navigationController, animated: true)
     }
 }
