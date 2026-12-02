@@ -11,6 +11,7 @@ final class BrowserWindowManager {
     static let shared = BrowserWindowManager()
     static let appsQuickActionType = "com.minh-ton.Reynard.quick-action.apps"
     static let webAppActivityType = "com.minh-ton.Reynard.open-web-app"
+    static let appsScreenActivityType = "com.minh-ton.Reynard.open-apps-screen"
     
     private let tabStore = TabManagementStore.shared
     private var windows: [BrowserWindow] = []
@@ -68,6 +69,17 @@ final class BrowserWindowManager {
     func presentAppsScreen() {
         guard let window = windows.first else { return }
         window.browser.presentAppsScreen()
+    }
+
+    func openAppsScreenInNewWindow() {
+        let activity = NSUserActivity(activityType: Self.appsScreenActivityType)
+        activity.title = NSLocalizedString("Apps", comment: "")
+        UIApplication.shared.requestSceneSessionActivation(
+            nil,
+            userActivity: activity,
+            options: nil,
+            errorHandler: nil
+        )
     }
 
     func openWebApp(_ app: SavedWebApp) {
