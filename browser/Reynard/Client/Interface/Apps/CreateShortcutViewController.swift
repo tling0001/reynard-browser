@@ -128,12 +128,28 @@ final class CreateShortcutViewController: UIViewController, UIImagePickerControl
         picker.dismiss(animated: true)
     }
 
+    private func encodedShortcutIcon() -> Data? {
+        guard let iconImage else { return nil }
+        let targetSize = CGSize(width: 180, height: 180)
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        let image = renderer.image { _ in
+            let scale = max(targetSize.width / iconImage.size.width, targetSize.height / iconImage.size.height)
+            let drawSize = CGSize(width: iconImage.size.width * scale, height: iconImage.size.height * scale)
+            let origin = CGPoint(
+                x: (targetSize.width - drawSize.width) / 2,
+                y: (targetSize.height - drawSize.height) / 2
+            )
+            iconImage.draw(in: CGRect(origin: origin, size: drawSize))
+        }
+        return image.pngData()
+    }
+
     @objc private func createShortcut() {
         let name = titleField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let shortcut = SavedWebApp(
             title: name.isEmpty ? (pageURL.host ?? pageURL.absoluteString) : name,
             urlString: pageURL.absoluteString,
-            iconData: iconImage?.pngData(),
+            iconData: encodedShortcutIcon(),
             launchesAsApp: launchAsAppSwitch.isOn
         )
         SavedWebAppStore.shared.save(shortcut)
