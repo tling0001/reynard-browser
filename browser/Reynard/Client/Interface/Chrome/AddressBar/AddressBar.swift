@@ -171,20 +171,6 @@ final class AddressBar: UIView {
         return view
     }()
 
-    private let addressBarGlassView: UIVisualEffectView = {
-        let effect: UIVisualEffect
-        if #available(iOS 26.0, *) {
-            effect = UIGlassEffect(style: .regular)
-        } else {
-            effect = UIBlurEffect(style: .systemMaterial)
-        }
-        let view = UIVisualEffectView(effect: effect)
-        view.translatesAutoresizingMaskIntoConstraints = false
-        view.isUserInteractionEnabled = false
-        view.alpha = 1
-        return view
-    }()
-    
     private let addressBarBorder: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -239,7 +225,6 @@ final class AddressBar: UIView {
         let bar = UISearchBar()
         bar.translatesAutoresizingMaskIntoConstraints = false
         bar.searchBarStyle = .minimal
-        bar.backgroundImage = UIImage()
         bar.placeholder = AddressBar.placeholderText
         bar.autocapitalizationType = .none
         bar.autocorrectionType = .no
@@ -249,8 +234,6 @@ final class AddressBar: UIView {
         bar.searchTextField.clearButtonMode = .whileEditing
         bar.searchTextField.font = UIFont.preferredFont(forTextStyle: .body)
         bar.searchTextField.adjustsFontForContentSizeCategory = true
-        bar.searchTextField.backgroundColor = .clear
-        bar.searchTextField.borderStyle = .none
         bar.searchTextField.leftView = nil
         return bar
     }()
@@ -696,7 +679,6 @@ final class AddressBar: UIView {
         addSubview(addressBarBackground)
         addSubview(dismissButton)
         addressBarBackground.addSubview(addressBarContent)
-        addressBarContent.addSubview(addressBarGlassView)
         addressBarContent.addSubview(leadingButton)
         addressBarContent.addSubview(secondaryTrailingButton)
         addressBarContent.addSubview(trailingButton)
@@ -731,11 +713,6 @@ final class AddressBar: UIView {
             addressBarContent.topAnchor.constraint(equalTo: addressBarBackground.topAnchor),
             addressBarContent.bottomAnchor.constraint(equalTo: addressBarBackground.bottomAnchor),
 
-            // Ensure the native Liquid Glass material fills the address-bar capsule.
-            addressBarGlassView.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor),
-            addressBarGlassView.trailingAnchor.constraint(equalTo: addressBarContent.trailingAnchor),
-            addressBarGlassView.topAnchor.constraint(equalTo: addressBarContent.topAnchor),
-            addressBarGlassView.bottomAnchor.constraint(equalTo: addressBarContent.bottomAnchor),
             
             addressBarBorder.leadingAnchor.constraint(equalTo: addressBarContent.leadingAnchor),
             addressBarBorder.trailingAnchor.constraint(equalTo: addressBarContent.trailingAnchor),
