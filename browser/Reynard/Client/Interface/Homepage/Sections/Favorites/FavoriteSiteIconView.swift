@@ -35,6 +35,13 @@ final class FavoriteSiteIconView: UIView {
     }
     
     func configure(bookmark: BookmarkSnapshot) {
+        if bookmark.url.scheme == "reynard", bookmark.url.host == "apps" {
+            faviconLoader.reset()
+            imageView.image = UIImage(systemName: "square.grid.2x2.fill")
+            imageView.tintColor = .secondaryLabel
+            imageConstraints.forEach { $0.constant = 0 }
+            return
+        }
         faviconLoader.loadIcon(for: bookmark.url)
     }
     
