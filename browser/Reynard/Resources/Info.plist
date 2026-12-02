@@ -38,6 +38,7 @@
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).UserActivity.create-window</string>
+		<string>com.minh-ton.Reynard.open-web-app</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
