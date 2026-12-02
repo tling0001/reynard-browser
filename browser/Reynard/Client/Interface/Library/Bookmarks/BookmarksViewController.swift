@@ -791,8 +791,8 @@ final class BookmarksViewController: UIViewController, UITableViewDataSource, UI
             searchBar.heightAnchor.constraint(equalToConstant: 48),
             searchBarGlassView.leadingAnchor.constraint(equalTo: searchBar.searchTextField.leadingAnchor),
             searchBarGlassView.trailingAnchor.constraint(equalTo: searchBar.searchTextField.trailingAnchor),
-            searchBarGlassView.topAnchor.constraint(equalTo: searchBar.searchTextField.topAnchor),
-            searchBarGlassView.bottomAnchor.constraint(equalTo: searchBar.searchTextField.bottomAnchor),
+            searchBarGlassView.topAnchor.constraint(equalTo: searchBar.centerYAnchor, constant: -24),
+            searchBarGlassView.bottomAnchor.constraint(equalTo: searchBar.centerYAnchor, constant: 24),
         ]
         
         if showsNavigationMenu {
