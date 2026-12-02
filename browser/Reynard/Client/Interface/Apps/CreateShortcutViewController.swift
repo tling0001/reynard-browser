@@ -289,7 +289,7 @@ private final class ShortcutCreationConfirmationViewController: UIViewController
             card.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
             card.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24),
             card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            card.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.86),
+            card.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.84),
             card.widthAnchor.constraint(lessThanOrEqualToConstant: 360),
             stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 24),
             stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
