@@ -15,8 +15,13 @@ final class BrowserWindow {
         return rootViewController.contentBrowserViewController
     }
     
-    init(windowScene: UIWindowScene, startup: TabStartup) {
-        rootViewController = BrowserViewController(startup: startup)
+    init(windowScene: UIWindowScene, startup: TabStartup, standaloneShortcut: SavedWebApp? = nil) {
+        let standaloneURL = standaloneShortcut.flatMap { URL(string: $0.urlString) }
+        rootViewController = BrowserViewController(
+            canHostSidebar: standaloneShortcut == nil,
+            startup: startup,
+            standaloneURL: standaloneURL
+        )
         rootViewController.sessionManager.setApplicationForeground(windowScene.activationState != .background)
         
         let window = InteractionTrackingWindow(windowScene: windowScene)
