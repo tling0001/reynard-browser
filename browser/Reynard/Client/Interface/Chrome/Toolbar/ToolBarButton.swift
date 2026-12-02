@@ -147,13 +147,7 @@ final class ToolbarButton: UIButton {
         translatesAutoresizingMaskIntoConstraints = false
         tintColor = .label
         if #available(iOS 26.0, *) {
-            // Sidebar dismissal buttons are hosted inside navigation bars, which
-            // already provide Liquid Glass. Avoid applying a second glass layer.
-            if toolbarButtonType == .sidebar {
-                configuration = UIButton.Configuration.plain()
-            } else {
-                configuration = UIButton.Configuration.glass()
-            }
+            configuration = UIButton.Configuration.glass()
             backgroundColor = .clear
         } else {
             layer.cornerRadius = UX.toolbarButtonCornerRadius
