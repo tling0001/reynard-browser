@@ -36,9 +36,27 @@ final class BookmarksViewController: UIViewController, UITableViewDataSource, UI
         searchBar.autocapitalizationType = .none
         searchBar.autocorrectionType = .no
         searchBar.searchBarStyle = .minimal
+        searchBar.backgroundImage = UIImage()
         searchBar.placeholder = NSLocalizedString("Search Bookmarks", comment: "")
+        searchBar.searchTextField.backgroundColor = .clear
+        searchBar.searchTextField.borderStyle = .none
         searchBar.delegate = self
         return searchBar
+    }()
+    private lazy var searchBarGlassView: UIVisualEffectView = {
+        let effect: UIVisualEffect
+        if #available(iOS 26.0, *) {
+            effect = UIGlassEffect(style: .regular)
+        } else {
+            effect = UIBlurEffect(style: .systemMaterial)
+        }
+        let view = UIVisualEffectView(effect: effect)
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.isUserInteractionEnabled = false
+        view.layer.cornerCurve = .continuous
+        view.layer.cornerRadius = 24
+        view.clipsToBounds = true
+        return view
     }()
     private lazy var bookmarkMenuButton = LibraryActionButton(
         target: self,
@@ -762,6 +780,7 @@ final class BookmarksViewController: UIViewController, UITableViewDataSource, UI
     
     private func installHeader() {
         headerView.layoutMargins = tableView.layoutMargins
+        headerView.addSubview(searchBarGlassView)
         headerView.addSubview(searchBar)
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         
@@ -769,6 +788,11 @@ final class BookmarksViewController: UIViewController, UITableViewDataSource, UI
             searchBar.topAnchor.constraint(equalTo: headerView.layoutMarginsGuide.topAnchor),
             searchBar.leadingAnchor.constraint(equalTo: headerView.layoutMarginsGuide.leadingAnchor),
             searchBar.bottomAnchor.constraint(equalTo: headerView.bottomAnchor),
+            searchBar.heightAnchor.constraint(equalToConstant: 48),
+            searchBarGlassView.leadingAnchor.constraint(equalTo: searchBar.searchTextField.leadingAnchor),
+            searchBarGlassView.trailingAnchor.constraint(equalTo: searchBar.searchTextField.trailingAnchor),
+            searchBarGlassView.topAnchor.constraint(equalTo: searchBar.searchTextField.topAnchor),
+            searchBarGlassView.bottomAnchor.constraint(equalTo: searchBar.searchTextField.bottomAnchor),
         ]
         
         if showsNavigationMenu {
