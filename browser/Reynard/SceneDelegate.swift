@@ -15,6 +15,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         
         let draggedTabID = connectionOptions.userActivities.lazy.compactMap(\.draggedTabID).first
+        let appsScreenActivity = connectionOptions.userActivities.first {
+            $0.activityType == BrowserWindowManager.appsScreenActivityType
+        }
         let shortcutActivity = connectionOptions.userActivities.first {
             $0.activityType == BrowserWindowManager.webAppActivityType
         }
@@ -31,9 +34,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.browserWindow = browserWindow
         
         handleIncomingURLContexts(connectionOptions.urlContexts)
-        if connectionOptions.shortcutItem?.type == BrowserWindowManager.appsQuickActionType {
+        if appsScreenActivity != nil || connectionOptions.shortcutItem?.type == BrowserWindowManager.appsQuickActionType {
             DispatchQueue.main.async {
-                BrowserWindowManager.shared.presentAppsScreen()
+                browserWindow.browser.presentAppsScreen()
             }
         }
     }
