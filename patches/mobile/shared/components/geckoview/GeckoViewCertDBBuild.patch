@@ -5,5 +5,5 @@ diff --git a/mobile/shared/components/geckoview/moz.build b/mobile/shared/compon
      "GeckoViewPush.sys.mjs",
      "GeckoViewServiceWorker.sys.mjs",
      "GeckoViewStartup.sys.mjs",
-+    "ReynardCertDB.sys.mjs",
      "LoginStorageDelegate.sys.mjs",
++    "ReynardCertDB.sys.mjs",
