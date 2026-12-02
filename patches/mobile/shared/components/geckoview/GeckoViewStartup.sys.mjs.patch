@@ -44,7 +44,7 @@ index 51d5b749c7b1..700e97b01ecd 100644
          break;
        }
  
-@@ -379,6 +401,12 @@ export class GeckoViewStartup {
+@@ -379,6 +407,12 @@ export class GeckoViewStartup {
  
          Services.obs.addObserver(this, "browser-idle-startup-tasks-finished");
          Services.obs.addObserver(this, "handlersvc-store-initialized");
