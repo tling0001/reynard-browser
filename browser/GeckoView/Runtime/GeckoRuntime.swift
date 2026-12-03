@@ -98,6 +98,14 @@ public class GeckoRuntime {
             message: message
         )
     }
+
+    /// Sends a request to Gecko and returns its asynchronous response.
+    public static func query(type: String, message: [String: Any?]? = nil) async throws -> Any? {
+        return try await GeckoEventDispatcherWrapper.runtimeInstance.query(
+            type: type,
+            message: message
+        )
+    }
     
     public static func main(
         argc: Int32,
