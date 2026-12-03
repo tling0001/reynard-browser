@@ -41,6 +41,17 @@
 		<string>com.minh-ton.Reynard.open-web-app</string>
 		<string>com.minh-ton.Reynard.open-apps-screen</string>
 	</array>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.minh-ton.Reynard.quick-action.apps</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Apps</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>square.grid.2x2</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
