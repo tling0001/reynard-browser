@@ -90,9 +90,9 @@ final class BrowserWindowManager {
         )
     }
 
-    func openWebApp(_ app: SavedWebApp) {
+    func openWebApp(_ app: SavedWebApp, forceStandalone: Bool = false) {
         guard let url = URL(string: app.urlString) else { return }
-        if app.launchesAsApp {
+        if app.launchesAsApp || forceStandalone {
             let activity = NSUserActivity(activityType: Self.webAppActivityType)
             activity.title = app.title
             activity.userInfo = ["shortcutID": app.id.uuidString]
