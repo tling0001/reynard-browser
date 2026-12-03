@@ -142,8 +142,7 @@ extension BrowserViewController {
 
     func presentCreateShortcut(for url: URL, title: String, icon: UIImage?) {
         let controller = CreateShortcutViewController(url: url, title: title, icon: icon)
-        let navigationController = UINavigationController(rootViewController: controller)
-        navigationController.modalPresentationStyle = .formSheet
-        present(navigationController, animated: true)
+        controller.modalPresentationStyle = .formSheet
+        present(controller, animated: true)
     }
 }
