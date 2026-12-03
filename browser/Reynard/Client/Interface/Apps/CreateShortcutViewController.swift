@@ -1,5 +1,23 @@
 import UIKit
 
+private func configureShortcutPrimaryButton(_ button: UIButton, title: String) {
+    if #available(iOS 15.0, *) {
+        var configuration = UIButton.Configuration.filled()
+        configuration.title = title
+        configuration.baseBackgroundColor = .systemBlue
+        configuration.baseForegroundColor = .white
+        configuration.cornerStyle = .medium
+        button.configuration = configuration
+    } else {
+        button.setTitle(title, for: .normal)
+        button.setTitleColor(.white, for: .normal)
+        button.backgroundColor = .systemBlue
+        button.layer.cornerRadius = 8
+        button.clipsToBounds = true
+        button.contentEdgeInsets = UIEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
+    }
+}
+
 @MainActor
 final class CreateShortcutViewController: UIViewController, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     private let pageURL: URL
@@ -30,12 +48,7 @@ final class CreateShortcutViewController: UIViewController, UIImagePickerControl
         navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancel))
 
         let createButton = UIButton(type: .system)
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = NSLocalizedString("Create", comment: "")
-        configuration.baseBackgroundColor = .systemBlue
-        configuration.baseForegroundColor = .white
-        configuration.cornerStyle = .medium
-        createButton.configuration = configuration
+        configureShortcutPrimaryButton(createButton, title: NSLocalizedString("Create", comment: ""))
         createButton.addTarget(self, action: #selector(createShortcut), for: .touchUpInside)
         navigationItem.rightBarButtonItem = UIBarButtonItem(customView: createButton)
         buildInterface()
@@ -263,12 +276,7 @@ private final class ShortcutCreationConfirmationViewController: UIViewController
 
         let continueButton = UIButton(type: .system)
         continueButton.translatesAutoresizingMaskIntoConstraints = false
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = NSLocalizedString("Continue", comment: "")
-        configuration.baseBackgroundColor = .systemBlue
-        configuration.baseForegroundColor = .white
-        configuration.cornerStyle = .medium
-        continueButton.configuration = configuration
+        configureShortcutPrimaryButton(continueButton, title: NSLocalizedString("Continue", comment: ""))
         continueButton.addTarget(self, action: #selector(continueCreation), for: .touchUpInside)
 
         let buttons = UIStackView(arrangedSubviews: [cancelButton, continueButton])
