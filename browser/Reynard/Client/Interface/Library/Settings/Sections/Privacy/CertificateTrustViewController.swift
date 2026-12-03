@@ -1,5 +1,7 @@
 import UIKit
+import GeckoView
 import UniformTypeIdentifiers
+import MobileCoreServices
 
 private struct GeckoCertificateRecord: Decodable {
     let dbKey: String
@@ -21,7 +23,7 @@ final class CertificateTrustViewController: SettingsTableViewController {
     private func refresh() {
         Task { @MainActor in
             do {
-                let result = try await GeckoEventDispatcherWrapper.runtimeInstance.query(type: "Reynard:CertDB:List")
+                let result = try await GeckoRuntime.query(type: "Reynard:CertDB:List")
                 let data = try JSONSerialization.data(withJSONObject: result ?? [], options: [.fragmentsAllowed])
                 certificates = try JSONDecoder().decode([GeckoCertificateRecord].self, from: data)
                 tableView.reloadData()
@@ -30,7 +32,12 @@ final class CertificateTrustViewController: SettingsTableViewController {
     }
 
     @objc private func importCertificate() {
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data, .plainText], asCopy: true)
+        let picker: UIDocumentPickerViewController
+        if #available(iOS 14.0, *) {
+            picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data, .plainText], asCopy: true)
+        } else {
+            picker = UIDocumentPickerViewController(documentTypes: [kUTTypeData as String, kUTTypePlainText as String], in: .import)
+        }
         picker.allowsMultipleSelection = true
         picker.delegate = self
         present(picker, animated: true)
@@ -59,7 +66,7 @@ final class CertificateTrustViewController: SettingsTableViewController {
                 guard !certificateBase64.isEmpty else {
                     throw NSError(domain: "ReynardCertificate", code: 1, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("No certificates were found in the selected file.", comment: "")])
                 }
-                _ = try await GeckoEventDispatcherWrapper.runtimeInstance.query(type: "Reynard:CertDB:Import", message: ["certificates": certificateBase64])
+                _ = try await GeckoRuntime.query(type: "Reynard:CertDB:Import", message: ["certificates": certificateBase64])
                 refresh()
             } catch { presentError(error.localizedDescription) }
         }
@@ -86,7 +93,7 @@ final class CertificateTrustViewController: SettingsTableViewController {
         let key = certificates[indexPath.row].dbKey
         Task { @MainActor in
             do {
-                _ = try await GeckoEventDispatcherWrapper.runtimeInstance.query(type: "Reynard:CertDB:Remove", message: ["dbKey": key])
+                _ = try await GeckoRuntime.query(type: "Reynard:CertDB:Remove", message: ["dbKey": key])
                 refresh()
             } catch { presentError(error.localizedDescription) }
         }
