@@ -62,7 +62,7 @@ private struct ShortcutCreatorView: View {
                                 }
                             }
                             .frame(width: 88, height: 88)
-                            .background(Color(uiColor: .tertiarySystemGroupedBackground))
+                            .background(Color(UIColor.tertiarySystemGroupedBackground))
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                             .accessibilityLabel("Choose web app icon")
                         }
@@ -76,12 +76,11 @@ private struct ShortcutCreatorView: View {
 
                 Section(header: Text("Website")) {
                     TextField("App Name", text: $name)
-                        .textInputAutocapitalization(.words)
+                        .autocapitalization(.words)
                     Text(url.absoluteString)
                         .font(.footnote)
                         .foregroundColor(.secondary)
                         .lineLimit(2)
-                        .textSelection(.enabled)
                 }
 
                 Section {
