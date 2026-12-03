@@ -16,6 +16,8 @@
 				<string>public.html</string>
 				<string>public.xhtml</string>
 			</array>
+		</dict>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleURLTypes</key>
