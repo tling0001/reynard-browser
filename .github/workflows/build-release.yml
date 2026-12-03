@@ -1,5 +1,7 @@
 name: Build Release
 
+# Keep this workflow push-triggered when application source fixes need a release rebuild.
+
 on:
   push:
     branches:
