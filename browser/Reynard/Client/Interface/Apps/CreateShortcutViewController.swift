@@ -42,7 +42,7 @@ struct ShortcutCreatorView: View {
     var body: some View {
         NavigationView {
             Form {
-                Section {
+                Section(footer: Text("Choose an icon for this saved web app.")) {
                     HStack {
                         Spacer()
                         Button {
@@ -70,8 +70,6 @@ struct ShortcutCreatorView: View {
                         Spacer()
                     }
                     .padding(.vertical, 8)
-                } footer: {
-                    Text("Choose an icon for this saved web app.")
                 }
 
                 Section(header: Text("Website")) {
@@ -83,10 +81,8 @@ struct ShortcutCreatorView: View {
                         .lineLimit(2)
                 }
 
-                Section {
+                Section(footer: Text("Opens this website in a separate window without the browser toolbar.")) {
                     Toggle("Launch as App", isOn: $launchesAsApp)
-                } footer: {
-                    Text("Opens this website in a separate window without the browser toolbar.")
                 }
             }
             .navigationBarTitle("Create Shortcut", displayMode: .inline)
