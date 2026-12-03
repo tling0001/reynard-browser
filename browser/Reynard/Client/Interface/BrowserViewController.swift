@@ -706,8 +706,8 @@ final class BrowserViewController: UIViewController {
             tabOverview.isHidden = true
             contentView.applyLayout(
                 ContentView.LayoutState(mode: .fullscreen),
-                topAnchor: view.topAnchor,
-                bottomAnchor: view.bottomAnchor
+                topAnchor: view.safeAreaLayoutGuide.topAnchor,
+                bottomAnchor: view.safeAreaLayoutGuide.bottomAnchor
             )
             tabBar.setVisibility(.hidden, animated: false)
             setNeedsStatusBarAppearanceUpdate()
