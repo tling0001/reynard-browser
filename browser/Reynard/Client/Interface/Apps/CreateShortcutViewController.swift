@@ -18,7 +18,7 @@ final class CreateShortcutViewController: UIHostingController<ShortcutCreatorVie
     }
 }
 
-private struct ShortcutCreatorView: View {
+struct ShortcutCreatorView: View {
     @Environment(\.presentationMode) private var presentationMode
 
     private let url: URL
