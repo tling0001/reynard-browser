@@ -63,8 +63,7 @@ enum AddressBarMenu {
         onChangeWebsiteMode: @escaping () -> Void,
         onHideToolbar: @escaping () -> Void,
         onWebsiteSettings: @escaping () -> Void,
-        onBookmark: @escaping (Bool) -> Void,
-        onAddToHomeScreen: @escaping () -> Void
+        onBookmark: @escaping (Bool) -> Void
     ) -> UIMenu {
         var tabActions: [UIMenuElement] = []
         
@@ -74,10 +73,7 @@ enum AddressBarMenu {
             tabActions.append(UIAction(title: title, image: UIImage(named: "reynard.book")) { _ in
                 onBookmark(false)
             })
-            
-            tabActions.append(UIAction(title: NSLocalizedString("Add to Home Screen", comment: ""), image: UIImage(systemName: "plus.square")) { _ in
-                onAddToHomeScreen()
-            })
+
             if !BookmarkStore.shared.isSavedInFavorites(url) {
                 tabActions.append(UIAction(title: NSLocalizedString("Add to Favorites", comment: ""), image: UIImage(named: "reynard.star")) { _ in
                     onBookmark(true)
