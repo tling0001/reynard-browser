@@ -197,7 +197,7 @@ final class BrowserViewController: UIViewController {
         self.allowsSidebarHosting = canHostSidebar
         self.startup = startup
         self.standaloneURL = standaloneURL
-        self.standaloneLaunchIcon = standaloneIconData.flatMap(UIImage.init(data:))
+        self.standaloneLaunchIcon = standaloneIconData.flatMap { UIImage(data: $0) }
         super.init(nibName: nil, bundle: nil)
     }
     
