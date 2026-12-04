@@ -160,18 +160,6 @@ final class AddressBar: UIView {
         return view
     }()
     
-    private let glassEffectView: UIVisualEffectView = {
-        let view = UIVisualEffectView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        view.layer.cornerCurve = .continuous
-        view.layer.cornerRadius = UX.addressBarBackgroundCornerRadius
-        view.clipsToBounds = true
-        if #available(iOS 26.0, *) {
-            view.effect = UIGlassEffect.nonAdaptive(style: .regular)
-        }
-        return view
-    }()
-
     private let addressBarContent: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
@@ -680,17 +668,11 @@ final class AddressBar: UIView {
         addressBarBackground.layer.shadowPath = nil
         addressBarBackground.layer.masksToBounds = false
         addressBarBorder.isHidden = true
-        if #available(iOS 26.0, *) {
-            glassEffectView.isHidden = false
-        } else {
-            glassEffectView.isHidden = true
-        }
     }
     
     private func configureHierarchy() {
         addSubview(addressBarBackground)
         addSubview(dismissButton)
-        addressBarBackground.addSubview(glassEffectView)
         addressBarBackground.addSubview(addressBarContent)
         addressBarContent.addSubview(leadingButton)
         addressBarContent.addSubview(secondaryTrailingButton)
@@ -721,11 +703,6 @@ final class AddressBar: UIView {
             addressBarBackground.topAnchor.constraint(equalTo: topAnchor),
             addressBarBackground.bottomAnchor.constraint(equalTo: bottomAnchor),
             
-            glassEffectView.leadingAnchor.constraint(equalTo: addressBarBackground.leadingAnchor),
-            glassEffectView.trailingAnchor.constraint(equalTo: addressBarBackground.trailingAnchor),
-            glassEffectView.topAnchor.constraint(equalTo: addressBarBackground.topAnchor),
-            glassEffectView.bottomAnchor.constraint(equalTo: addressBarBackground.bottomAnchor),
-
             addressBarContent.leadingAnchor.constraint(equalTo: addressBarBackground.leadingAnchor),
             addressBarContent.trailingAnchor.constraint(equalTo: addressBarBackground.trailingAnchor),
             addressBarContent.topAnchor.constraint(equalTo: addressBarBackground.topAnchor),
