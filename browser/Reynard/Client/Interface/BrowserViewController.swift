@@ -68,6 +68,8 @@ final class BrowserViewController: UIViewController {
     weak var fullscreenSession: GeckoSession?
     private let allowsSidebarHosting: Bool
     private let standaloneURL: URL?
+    private let standaloneLaunchIcon: UIImage?
+    private var standaloneLaunchOverlay: UIView?
     private(set) var startup: TabStartup?
     private var shouldRestoreContentFocus = false
     private(set) var browserLayout = BrowserLayout.initial(
@@ -186,10 +188,16 @@ final class BrowserViewController: UIViewController {
         ) ?? .portrait
     }
     
-    init(canHostSidebar: Bool = true, startup: TabStartup?, standaloneURL: URL? = nil) {
+    init(
+        canHostSidebar: Bool = true,
+        startup: TabStartup?,
+        standaloneURL: URL? = nil,
+        standaloneIconData: Data? = nil
+    ) {
         self.allowsSidebarHosting = canHostSidebar
         self.startup = startup
         self.standaloneURL = standaloneURL
+        self.standaloneLaunchIcon = standaloneIconData.flatMap(UIImage.init(data:))
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -373,6 +381,7 @@ final class BrowserViewController: UIViewController {
         view.addSubview(contentView)
         view.addSubview(browserChrome)
         view.addSubview(tabOverview)
+        configureStandaloneLaunchOverlay()
         browserChrome.isHidden = standaloneURL != nil
         tabOverview.isHidden = standaloneURL != nil
         contentView.configureLayout(
@@ -397,6 +406,59 @@ final class BrowserViewController: UIViewController {
         ])
     }
     
+
+    private func configureStandaloneLaunchOverlay() {
+        guard standaloneURL != nil else { return }
+
+        let overlay = UIView()
+        overlay.translatesAutoresizingMaskIntoConstraints = false
+        overlay.backgroundColor = .systemBackground
+        overlay.isUserInteractionEnabled = false
+
+        let iconView = UIImageView(image: standaloneLaunchIcon ?? UIImage(systemName: "globe"))
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.contentMode = .scaleAspectFit
+        iconView.tintColor = .secondaryLabel
+        iconView.backgroundColor = standaloneLaunchIcon == nil ? .secondarySystemBackground : .clear
+        iconView.layer.cornerCurve = .continuous
+        iconView.layer.cornerRadius = 24
+        iconView.clipsToBounds = true
+
+        let indicator = UIActivityIndicatorView(style: .medium)
+        indicator.translatesAutoresizingMaskIntoConstraints = false
+        indicator.startAnimating()
+        indicator.accessibilityLabel = NSLocalizedString("Loading app", comment: "")
+
+        view.addSubview(overlay)
+        overlay.addSubview(iconView)
+        overlay.addSubview(indicator)
+        NSLayoutConstraint.activate([
+            overlay.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            overlay.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            overlay.topAnchor.constraint(equalTo: view.topAnchor),
+            overlay.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+            iconView.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            iconView.centerYAnchor.constraint(equalTo: overlay.centerYAnchor, constant: -24),
+            iconView.widthAnchor.constraint(equalToConstant: 112),
+            iconView.heightAnchor.constraint(equalToConstant: 112),
+
+            indicator.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            indicator.topAnchor.constraint(equalTo: iconView.bottomAnchor, constant: 28)
+        ])
+        standaloneLaunchOverlay = overlay
+    }
+
+    func dismissStandaloneLaunchOverlay() {
+        guard let overlay = standaloneLaunchOverlay else { return }
+        standaloneLaunchOverlay = nil
+        UIView.animate(withDuration: 0.2, animations: {
+            overlay.alpha = 0
+        }, completion: { _ in
+            overlay.removeFromSuperview()
+        })
+    }
+
     private func configureBrowserChromeActions() {
         contentView.onBack = { [weak self] in
             self?.tabManager.goBack()
