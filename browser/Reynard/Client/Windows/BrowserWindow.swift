@@ -20,7 +20,8 @@ final class BrowserWindow {
         rootViewController = BrowserViewController(
             canHostSidebar: standaloneShortcut == nil,
             startup: startup,
-            standaloneURL: standaloneURL
+            standaloneURL: standaloneURL,
+            standaloneIconData: standaloneShortcut?.iconData
         )
         rootViewController.sessionManager.setApplicationForeground(windowScene.activationState != .background)
         
