@@ -64,7 +64,7 @@ struct ShortcutCreatorView: View {
                             .frame(width: 88, height: 88)
                             .background(Color(UIColor.tertiarySystemGroupedBackground))
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .accessibilityLabel("Choose web app icon")
+                            .accessibility(label: Text("Choose web app icon"))
                         }
                         .buttonStyle(PlainButtonStyle())
                         Spacer()
