@@ -22,14 +22,18 @@ struct SavedWebAppEntity: AppEntity, Identifiable {
 @available(iOS 16.0, *)
 struct SavedWebAppEntityQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [SavedWebAppEntity] {
-        let requestedIDs = Set(identifiers)
-        return SavedWebAppStore.shared.apps
-            .filter { requestedIDs.contains($0.id.uuidString) }
-            .map(SavedWebAppEntity.init)
+        await MainActor.run {
+            let requestedIDs = Set(identifiers)
+            return SavedWebAppStore.shared.apps
+                .filter { requestedIDs.contains($0.id.uuidString) }
+                .map(SavedWebAppEntity.init)
+        }
     }
 
     func suggestedEntities() async throws -> [SavedWebAppEntity] {
-        SavedWebAppStore.shared.apps.map(SavedWebAppEntity.init)
+        await MainActor.run {
+            SavedWebAppStore.shared.apps.map(SavedWebAppEntity.init)
+        }
     }
 }
 
@@ -43,12 +47,15 @@ struct OpenSavedWebAppIntent: AppIntent {
     var app: SavedWebAppEntity
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Open \(.$app)")
+        Summary("Open \(\.$app)")
     }
 
     func perform() async throws -> some IntentResult {
-        guard let id = UUID(uuidString: app.id),
-              let savedApp = SavedWebAppStore.shared.app(withID: id) else {
+        let savedApp = await MainActor.run {
+            guard let id = UUID(uuidString: app.id) else { return nil }
+            return SavedWebAppStore.shared.app(withID: id)
+        }
+        guard let savedApp else {
             throw OpenSavedWebAppIntentError.appNoLongerAvailable
         }
 
@@ -73,7 +80,7 @@ struct ReynardAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: OpenSavedWebAppIntent(),
-            phrases: ["Open \(.$app) in \(.applicationName)"],
+            phrases: ["Open \(\.$app) in \(.applicationName)"],
             shortTitle: "Open Web App",
             systemImageName: "globe"
         )
