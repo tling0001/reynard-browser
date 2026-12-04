@@ -680,11 +680,17 @@ final class AddressBar: UIView {
         addressBarBackground.layer.shadowPath = nil
         addressBarBackground.layer.masksToBounds = false
         addressBarBorder.isHidden = true
+        if #available(iOS 26.0, *) {
+            glassEffectView.isHidden = false
+        } else {
+            glassEffectView.isHidden = true
+        }
     }
     
     private func configureHierarchy() {
         addSubview(addressBarBackground)
         addSubview(dismissButton)
+        addressBarBackground.addSubview(glassEffectView)
         addressBarBackground.addSubview(addressBarContent)
         addressBarContent.addSubview(leadingButton)
         addressBarContent.addSubview(secondaryTrailingButton)
