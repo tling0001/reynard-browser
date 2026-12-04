@@ -51,6 +51,9 @@ extension BrowserViewController: TabManagerDelegate {
     
     func tabManager(_ tabManager: TabManager, didFinishLoading session: GeckoSession) {
         contentView.didFinishLoading(session: session)
+        if session === tabManager.selectedTab?.session {
+            dismissStandaloneLaunchOverlay()
+        }
     }
     
     func tabManager(_ tabManager: TabManager, didSelect tab: Tab, previous previousTab: Tab?) {
@@ -166,6 +169,7 @@ extension BrowserViewController: TabManagerDelegate {
             
         case .loadError:
             if isSelectedTab {
+                dismissStandaloneLaunchOverlay()
                 contentView.updateLoadError(for: tab)
                 refreshAddressBar()
                 homepageOverlayCoordinator.updatePresentation(animated: false)
@@ -215,6 +219,7 @@ extension BrowserViewController: TabManagerDelegate {
         case .firstContentfulPaint:
             if isSelectedTab {
                 contentView.finishHistoryLoad()
+                dismissStandaloneLaunchOverlay()
             }
             
         case .readerMode:
