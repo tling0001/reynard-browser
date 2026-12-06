@@ -51,7 +51,7 @@ struct OpenSavedWebAppIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        let savedApp = await MainActor.run {
+        let savedApp: SavedWebApp? = await MainActor.run { () -> SavedWebApp? in
             guard let id = UUID(uuidString: app.id) else { return nil }
             return SavedWebAppStore.shared.app(withID: id)
         }
