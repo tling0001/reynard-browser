@@ -21,6 +21,11 @@ final class BrowserWindowManager {
     }
     
     private init() {
+        if !UIApplication.shared.supportsMultipleScenes {
+            tabStore.mergeAllWindows()
+        }
+        removeDiscardedWindows()
+        
         NotificationCenter.default.addObserver(
             forName: .sceneSessionsDidDiscard,
             object: nil,
@@ -40,14 +45,14 @@ final class BrowserWindowManager {
     
     // MARK: - Window Lifecycle
     
-    func connect(
-        _ windowScene: UIWindowScene,
-        draggedTabID: UUID?,
-        standaloneShortcut: SavedWebApp? = nil
-    ) -> BrowserWindow {
-        if windows.isEmpty {
-            removeDiscardedWindows()
-        }
+func connect(
+    _ windowScene: UIWindowScene,
+    draggedTabID: UUID?,
+    standaloneShortcut: SavedWebApp? = nil
+) -> BrowserWindow {
+    if windows.isEmpty {
+        removeDiscardedWindows()
+    }
         
         let sceneID = windowScene.session.persistentIdentifier
         let startup: TabStartup
@@ -115,7 +120,8 @@ final class BrowserWindowManager {
     
     private func removeDiscardedWindows() {
         tabStore.removeWindows(
-            notMatchingSceneIDs: Set(UIApplication.shared.openSessions.map(\.persistentIdentifier))
+            notMatchingSceneIDs: Set(UIApplication.shared.openSessions.map(\.persistentIdentifier)),
+            supportsMultipleScenes: UIApplication.shared.supportsMultipleScenes
         )
     }
     
@@ -129,7 +135,8 @@ final class BrowserWindowManager {
         }
         
         tabStore.removeWindows(
-            notMatchingSceneIDs: Set(UIApplication.shared.connectedScenes.map(\.session.persistentIdentifier))
+            notMatchingSceneIDs: Set(UIApplication.shared.connectedScenes.map(\.session.persistentIdentifier)),
+            supportsMultipleScenes: UIApplication.shared.supportsMultipleScenes
         )
     }
     

@@ -43,6 +43,7 @@ final class BrowserWindow {
     
     func sceneDidBecomeActive() {
         rootViewController.screenOrientationController.start()
+        WebNotificationController.shared.start()
         browser.sessionManager.applicationDidBecomeActive()
         browser.tabManager.applicationDidBecomeActive()
     }

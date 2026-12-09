@@ -22,7 +22,9 @@ jobs:
     runs-on: macos-26
     env:
       SCCACHE_GHA_ENABLED: "true"
-      SCCACHE_GHA_VERSION: standard
+      SCCACHE_GHA_VERSION: ${{ matrix.sccache_namespace }}
+      SCCACHE_CACHE_SIZE: "20G"
+      SCCACHE_IDLE_TIMEOUT: "0"
 
     steps:
       - name: Check out repository
