@@ -88,17 +88,30 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let scheme = incomingURL.scheme?.lowercased() else {
             return nil
         }
-        
+
         if scheme == "http" || scheme == "https" || scheme == "file" {
             return incomingURL
         }
-        
+
         guard scheme == "reynard",
-              let components = URLComponents(url: incomingURL, resolvingAgainstBaseURL: false),
-              let encodedURL = components.queryItems?.first(where: { $0.name == "url" })?.value else {
+              let components = URLComponents(url: incomingURL, resolvingAgainstBaseURL: false) else {
             return nil
         }
-        
-        return URL(string: encodedURL)
+
+        // Canonical format: reynard://open?url=https%3A%2F%2Fexample.com
+        // Also accept the previous query-only format and reynard://url=<encoded URL>.
+        let encodedURL = components.queryItems?.first(where: { $0.name == "url" })?.value
+            ?? components.host.flatMap { $0.hasPrefix("url=") ? String($0.dropFirst(4)) : nil }?.removingPercentEncoding
+            ?? components.path.split(separator: "/", omittingEmptySubsequences: true).first
+                .flatMap { $0.hasPrefix("url=") ? String($0.dropFirst(4)).removingPercentEncoding : nil }
+
+        guard let encodedURL,
+              let destination = URL(string: encodedURL),
+              let destinationScheme = destination.scheme?.lowercased(),
+              ["http", "https", "file"].contains(destinationScheme) else {
+            return nil
+        }
+
+        return destination
     }
 }
