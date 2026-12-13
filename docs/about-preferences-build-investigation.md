@@ -11,7 +11,11 @@ Do not solve this by redirecting `about:preferences` to Reynard's existing nativ
 - `engine/release.txt` pins the Gecko submodule to `FIREFOX_161_0_1_RELEASE`.
 - `tools/development/build-gecko.sh` configures `--enable-application=mobile/ios` and target `aarch64-apple-ios`.
 - The iOS application build entry point is `mobile/ios/app.mozbuild`; it includes the shared toolkit and iOS application build files, not the desktop `/browser` frontend.
-- The desktop page's resource packaging is defined under `browser/components/preferences`; the `about:preferences` page handler is registered from `browser/components/about/components.conf`.
+- In the pinned Firefox source, `browser/components/about/components.conf` registers `preferences`, and `AboutRedirector.cpp` maps it to `chrome://browser/content/preferences/preferences.xhtml` with `ALLOW_SCRIPT | IS_SECURE_CHROME_UI`.
+- `browser/components/about/moz.build` builds `AboutRedirector.cpp` into `FINAL_LIBRARY = "browsercomps"`; it is not just a data-only registration file.
+- `browser/components/preferences/jar.mn` packages a broad page surface: the XHTML, scripts/modules, widgets, dialogs, SVGs and many related resources. `preferences.xhtml` also loads browser and toolkit localization, global/browser chrome styles, browser chrome modules and desktop-oriented UI elements.
+- `browser/components/preferences/moz.build` adds a dialogs subdirectory and is part of the desktop browser components build. The parent `browser/components/moz.build` adds dozens of desktop feature directories and browser component registration/build outputs. Importing that parent graph into the iOS app would be far broader than enabling one page.
+- These observations were checked against the repository's pinned source tag `FIREFOX_161_0_1_RELEASE` in the `mozilla-firefox/firefox` repository; they are not assumptions based on a newer Firefox checkout.
 - Reynard's `browser/Scripts/AddGecko.sh` copies the generated Gecko distribution into GeckoView.framework. It does not independently filter out a preferences page; the page must first be generated and registered by the Gecko build.
 - `browser/GeckoView/Runtime/GeckoRuntime.swift` exposes `setDefaultPrefs(_:) `, which sends GeckoView's `GeckoView:SetDefaultPrefs` event. This is a default-pref mechanism, not a general-purpose read/write API for arbitrary live preferences.
 - Reynard already has an extensive native Settings UI under `browser/Reynard/Client/Interface/Library/Settings`, plus policy controllers that apply selected settings to Gecko. Those controls are app-owned and do not automatically make desktop Firefox's chrome page available.
@@ -37,11 +41,14 @@ The preferences page is a browser-chrome application, not a self-contained HTML 
 1. Inspect the pinned source's `mobile/ios`, `toolkit/components/about`, `browser/components/about`, and `browser/components/preferences` build manifests.
 2. Trace the exact about-page registration path for the iOS target and the desktop target. Do not assume adding `components.conf` alone is sufficient.
 3. Trace the preferences page's chrome URL, JAR manifest, JavaScript modules, stylesheets, localization resources, and imported services.
-4. Add only the smallest shared-compatible registration/resource set needed to make the page load. Keep all prototype changes in a dedicated Gecko patch under this experiment branch; do not patch generated files.
-5. Add a build-time check that fails with a clear message if the expected page registration or resource is absent from the generated distribution.
-6. Build Gecko and inspect the generated distribution for the handler and every referenced resource before attempting to open it in the app.
+4. The current source inspection shows why a direct `DIRS += ["/browser/components"]` or wholesale `browsercomps` import is not an acceptable prototype: the parent graph pulls in many unrelated desktop components, and the about redirector is linked into a desktop-specific library. First isolate whether the `about:preferences` redirector can be split into a small shared component with an iOS-safe registration and link target.
+5. Add only the smallest shared-compatible registration/resource set needed to make the page load. Keep all prototype changes in a dedicated Gecko patch under this experiment branch; do not patch generated files.
+6. Add a build-time check that fails with a clear message if the expected page registration or resource is absent from the generated distribution.
+7. Build Gecko and inspect the generated distribution for the handler and every referenced resource before attempting to open it in the app.
 
 **Exit condition:** Gecko builds for `aarch64-apple-ios`, and the generated distribution contains a resolvable `about:preferences` registration and its required chrome resources. A compile alone is not a pass.
+
+**Current technical risk:** the desktop about-page redirector is compiled into `browsercomps`, while the preferences JAR manifest describes a substantial browser UI. The first patch should test whether the redirector can be made iOS-linkable independently; copying the desktop `components.conf` registration alone is not sufficient.
 
 ### Stage 2 — iOS compatibility audit
 
@@ -82,4 +89,4 @@ A desktop Firefox/Reynard target is a separate project: it needs a desktop Gecko
 
 ## Verification status
 
-Repository and build-graph inspection only. No Gecko source build, iOS simulator run, or device runtime test has yet been completed. The first implementation gate is Stage 0; no build-system patch should be treated as validated before that gate passes.
+Repository and pinned-upstream source/build-graph inspection only. No Gecko source build, iOS simulator run, or device runtime test has yet been completed. The first implementation gate is Stage 0; no build-system patch should be treated as validated before that gate passes.
