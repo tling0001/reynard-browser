@@ -87,6 +87,10 @@ Do not claim completion until a simulator/device test confirms real preference p
 
 A desktop Firefox/Reynard target is a separate project: it needs a desktop Gecko build (browser application configuration, macOS target and Cocoa widget backend) and a macOS app/UI target. It must not reuse the iOS GeckoView framework or this iOS integration experiment. It will not make the page available in the existing iOS app.
 
+## Added experiment tooling
+
+Run `tools/development/inspect-gecko-preferences.sh` after `tools/development/update-gecko.sh` to verify the checked-out Gecko tag and print the iOS entry point, desktop about-page registration, preferences resource entries, and representative browser-chrome dependencies. It deliberately fails if the submodule is not at the tag in `engine/release.txt`. This is a source audit, not a substitute for the baseline Gecko build.
+
 ## Verification status
 
-Repository and pinned-upstream source/build-graph inspection only. No Gecko source build, iOS simulator run, or device runtime test has yet been completed. The first implementation gate is Stage 0; no build-system patch should be treated as validated before that gate passes.
+The pinned upstream source has been inspected and the audit script has been added. A local Gecko source build could not be run in the current execution environment because outbound GitHub access is unavailable and the repository/submodule are not mounted locally. No Gecko source build, iOS simulator run, or device runtime test has yet been completed. The first implementation gate remains Stage 0; no build-system patch should be treated as validated before that gate passes.
