@@ -9,6 +9,28 @@ permissions:
   contents: read
 
 jobs:
+  preferences-source-audit:
+    name: Audit Gecko about:preferences integration
+    runs-on: macos-26
+    steps:
+      - name: Check out experimental branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          submodules: false
+
+      - name: Initialize pinned Gecko source
+        run: |
+          git submodule sync -- engine/firefox
+          git submodule update --init --depth 1 engine/firefox
+
+      - name: Check out the pinned Firefox release
+        run: ./tools/development/update-gecko.sh
+
+      - name: Inspect about:preferences integration
+        run: ./tools/development/inspect-gecko-preferences.sh
+
   build:
     uses: ./.github/workflows/build.yml
     with:
