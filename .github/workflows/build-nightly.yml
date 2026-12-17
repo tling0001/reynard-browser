@@ -2,7 +2,7 @@ name: Build Nightly
 
 on:
   schedule:
-    - cron: '0 18 * * *'
+    - cron: '0 */12 * * *'
   workflow_dispatch:
   push:
     branches:
@@ -11,8 +11,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}
+
 jobs:
   build:
+    name: Build nightly packages
+    if: ${{ github.repository_owner == 'tling0001' }}
     uses: ./.github/workflows/build.yml
     with:
       checkout_ref: ${{ github.sha }}

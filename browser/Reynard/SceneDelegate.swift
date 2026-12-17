@@ -77,20 +77,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     
     private func handleIncomingURLContexts(_ urlContexts: Set<UIOpenURLContext>) {
         guard let incomingURL = urlContexts.first?.url,
-              let resolvedURL = resolvedBrowserURL(from: incomingURL) else {
+              let browserInput = browserInput(from: incomingURL) else {
             return
         }
         
-        browserWindow?.openExternalURL(resolvedURL)
+        browserWindow?.openExternalInput(browserInput)
     }
     
-    private func resolvedBrowserURL(from incomingURL: URL) -> URL? {
+    private func browserInput(from incomingURL: URL) -> String? {
         guard let scheme = incomingURL.scheme?.lowercased() else {
             return nil
         }
-
+        
         if scheme == "http" || scheme == "https" || scheme == "file" {
-            return incomingURL
+            return incomingURL.absoluteString
         }
 
         guard scheme == "reynard",
@@ -98,8 +98,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return nil
         }
 
-        // Canonical format: reynard://open?url=https%3A%2F%2Fexample.com
-        // Also accept the previous query-only format and reynard://url=<encoded URL>.
         let encodedURL = components.queryItems?.first(where: { $0.name == "url" })?.value
             ?? components.host.flatMap { $0.hasPrefix("url=") ? String($0.dropFirst(4)) : nil }?.removingPercentEncoding
             ?? components.path.split(separator: "/", omittingEmptySubsequences: true).first
@@ -112,6 +110,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return nil
         }
 
-        return destination
+        return destination.absoluteString
     }
 }
