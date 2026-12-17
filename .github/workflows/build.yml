@@ -17,103 +17,41 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build Normal IPA
-    runs-on: macos-26
-    env:
-      SCCACHE_GHA_ENABLED: "true"
-      SCCACHE_GHA_VERSION: ${{ matrix.sccache_namespace }}
-      SCCACHE_CACHE_SIZE: "20G"
-      SCCACHE_IDLE_TIMEOUT: "0"
+  gecko-standard-1:
+    name: Build Gecko (1/3)
+    if: ${{ github.repository_owner == 'minh-ton' }}
+    uses: ./.github/workflows/build-gecko.yml
+    with:
+      checkout_ref: ${{ inputs.checkout_ref }}
+      variant: standard
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.checkout_ref }}
-          fetch-depth: 0
-          submodules: false
+  gecko-standard-2:
+    name: Build Gecko (2/3)
+    needs: gecko-standard-1
+    if: ${{ github.repository_owner == 'minh-ton' && needs.gecko-standard-1.outputs.checkpoint != '' }}
+    uses: ./.github/workflows/build-gecko.yml
+    with:
+      checkout_ref: ${{ inputs.checkout_ref }}
+      variant: standard
+      checkpoint: ${{ needs.gecko-standard-1.outputs.checkpoint }}
 
-      - name: Set up latest Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: '26.6'
+  gecko-standard-3:
+    name: Build Gecko (3/3)
+    needs: gecko-standard-2
+    if: ${{ github.repository_owner == 'minh-ton' && needs.gecko-standard-2.outputs.checkpoint != '' }}
+    uses: ./.github/workflows/build-gecko.yml
+    with:
+      checkout_ref: ${{ inputs.checkout_ref }}
+      variant: standard
+      checkpoint: ${{ needs.gecko-standard-2.outputs.checkpoint }}
+      final: true
 
-      - name: Install build dependencies
-        run: |
-          brew install python@3.12 lld cbindgen llvm
-          echo "$(brew --prefix python@3.12)/libexec/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-
-      - name: Initialize submodules
-        run: |
-          git submodule sync --recursive
-          git submodule update --init --recursive support/idevice
-          git submodule update --init --depth 1 engine/firefox
-
-      - name: Update Gecko source
-        run: ./tools/development/update-gecko.sh
-
-      - name: Apply Gecko patches
-        run: ./tools/development/apply-patches.sh
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios
-
-      - name: Hash Rust toolchain for cache
-        id: rust_toolchain
-        run: echo "hash=$(rustc -Vv | shasum -a 256 | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore Gecko dependency cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/.mozbuild
-          key: buildcache-gecko-deps-standard-${{ steps.rust_toolchain.outputs.hash }}-${{ hashFiles('engine/release.txt') }}
-          restore-keys: |
-            buildcache-gecko-deps-standard-${{ steps.rust_toolchain.outputs.hash }}-
-
-      - name: Restore idevice build cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            support/idevice/target
-            browser/Reynard/JIT/RPPairing/libidevice_ffi.a
-          key: buildcache-idevice-${{ steps.rust_toolchain.outputs.hash }}-${{ hashFiles('support/idevice/Cargo.lock', 'support/idevice/Cargo.toml', 'tools/development/build-idevice.sh') }}
-          restore-keys: |
-            buildcache-idevice-${{ steps.rust_toolchain.outputs.hash }}-
-
-      - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.11
-
-      - name: Build Gecko
-        env:
-          CC: clang
-          CXX: clang++
-          LD: ld64.lld
-          MOZ_NOSPAM: "1"
-        run: ./tools/development/build-gecko.sh --use-sccache --auto-clobber
-
-      - name: Build idevice support library
-        run: ./tools/development/build-idevice.sh
-
-      - name: Install packaging dependencies
-        run: brew install ldid
-
-      - name: Build app
-        run: ./tools/release/build-app.sh --no-signing ${{ inputs.nightly && '--nightly' || '' }}
-
-      - name: Create normal IPA
-        run: ./tools/release/create-ipa.sh
-
-      - name: Upload normal IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: Reynard.ipa
-          path: dist/Reynard.ipa
-          if-no-files-found: error
+  app-standard:
+    name: Package Reynard Normal IPA
+    needs: [gecko-standard-1, gecko-standard-2, gecko-standard-3]
+    if: ${{ github.repository_owner == 'minh-ton' && !cancelled() && !failure() }}
+    uses: ./.github/workflows/build-app.yml
+    with:
+      checkout_ref: ${{ inputs.checkout_ref }}
+      nightly: ${{ inputs.nightly }}
+      variant: standard

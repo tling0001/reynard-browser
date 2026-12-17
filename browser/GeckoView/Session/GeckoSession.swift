@@ -248,8 +248,26 @@ public class GeckoSession {
         return window?.view()
     }
     
-    public func snapshot() -> UIImage? {
-        return window?.snapshot()
+    public func snapshot(scale: CGFloat, completion: @escaping (UIImage?) -> Void) {
+        guard let window else {
+            completion(nil)
+            return
+        }
+        
+        window.snapshot(withScale: scale, completion: completion)
+    }
+    
+    public func pauseComposition() {
+        window?.pauseComposition()
+    }
+    
+    public func resumeComposition(completion: @escaping () -> Void) {
+        guard let window else {
+            completion()
+            return
+        }
+        
+        window.resumeComposition(completion: completion)
     }
     
     public func close() {
@@ -596,15 +614,19 @@ public class GeckoSession {
         top: CGFloat,
         bottom: CGFloat,
         topInset: CGFloat,
+        scrollTopInset: CGFloat,
         bottomInset: CGFloat,
-        contentTranslationY: CGFloat
+        contentTranslationY: CGFloat,
+        anchor: GeckoDynamicToolbarAnchor
     ) {
         window?.setContentOffsets(
             top,
             bottom: bottom,
             topInset: topInset,
+            scrollTopInset: scrollTopInset,
             bottomInset: bottomInset,
-            contentTranslationY: contentTranslationY
+            contentTranslationY: contentTranslationY,
+            anchor: anchor
         )
     }
 }

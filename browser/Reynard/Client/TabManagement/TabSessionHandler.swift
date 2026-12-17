@@ -255,6 +255,7 @@ extension TabSessionHandler: ContentDelegate {
             return
         }
         
+        tabManager.clearRestorationThumbnail(of: tab)
         tabManager.notifyUpdate(for: tab, reason: .firstContentfulPaint)
     }
     
@@ -358,15 +359,9 @@ extension TabSessionHandler: NavigationDelegate {
         if let url {
             sessionManager.updateSettings(of: session, for: url, tabID: tab.id)
             permissionCoordinator.restorePermissions(for: session, at: url)
-            
-            if let currentURL = tab.url,
-               currentURL != url,
-               tab.state.preparedNavigationThumbnailURL != currentURL {
-                tabManager.requestHistoryThumbnail(for: tab, url: currentURL)
-            }
+            tabManager.thumbnails.locationWillChange(in: tab, to: url)
         }
         
-        tab.state.preparedNavigationThumbnailURL = nil
         tab.url = url
         tab.state.committedEngineURL = engineURL
         tab.state.displayedHistoryEntry = tab.state.matchingHistoryEntry
@@ -404,7 +399,21 @@ extension TabSessionHandler: NavigationDelegate {
     }
     
     func onLoadRequest(session: GeckoSession, request: LoadRequest) async -> AllowOrDeny {
-        return await sessionManager.universalLinkManager.decideHandoff(for: request, in: session)
+        let decision = await sessionManager.universalLinkManager.decideHandoff(for: request, in: session)
+        let isUserGestureLoad = decision == .allow
+        && request.target == .current
+        && request.hasUserGesture
+        && !request.isRedirect
+        if isUserGestureLoad {
+            await MainActor.run {
+                guard let tab = self.currentTab(for: session) else {
+                    return
+                }
+                self.tabManager.notifyUpdate(for: tab, reason: .userGestureLoad)
+            }
+        }
+        
+        return decision
     }
     
     func onPreNavigation(session: GeckoSession, request: LoadRequest) async -> AllowOrDeny {
@@ -556,12 +565,6 @@ extension TabSessionHandler: ProgressDelegate {
         
         tab.state.loadingState = .idle
         tabManager.notifyUpdate(for: tab, reason: .loading)
-        tabManager.notifyUpdate(for: tab, reason: .thumbnail)
-        tabManager.notifyFinishedLoading(session)
-    }
-    
-    func onReloadCancelled(session: GeckoSession) {
-        tabManager.notifyFinishedLoading(session)
     }
     
     func onProgressChange(session: GeckoSession, progress: Int) {

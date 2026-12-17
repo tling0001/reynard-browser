@@ -67,11 +67,7 @@ final class BookmarkStore {
         ("Apple", "https://www.apple.com/"),
         ("Apps", "reynard://apps"),
         ("Google", "https://www.google.com/"),
-        ("Facebook", "https://facebook.com/"),
-        ("Reddit", "https://www.reddit.com/"),
-        ("YouTube", "https://youtube.com/"),
-        ("GitHub", "https://github.com/"),
-        ("ChatGPT", "https://chatgpt.com/")
+        ("YouTube", "https://youtube.com/")
     ]
     
     private struct StorageURLs {
