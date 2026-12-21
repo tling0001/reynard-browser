@@ -6,6 +6,8 @@ import time
 
 JOB_TIME_LIMIT = 360 * 60
 CHECKPOINT_TIME = 45 * 60
+# Save progress well before the hosted runner's six-hour job limit.
+MAX_STAGE_TIME = 3 * 60 * 60
 SHUTDOWN_GRACE = 120
 
 def build_command():
@@ -38,7 +40,10 @@ def main():
     if os.environ["GECKO_FINAL_STAGE"] == "true":
         return build.wait()
 
-    deadline = int(os.environ["JOB_STARTED"]) + JOB_TIME_LIMIT - CHECKPOINT_TIME
+    deadline = min(
+        int(os.environ["JOB_STARTED"]) + JOB_TIME_LIMIT - CHECKPOINT_TIME,
+        time.time() + MAX_STAGE_TIME,
+    )
     try:
         return build.wait(timeout=deadline - time.time())
     except subprocess.TimeoutExpired:
