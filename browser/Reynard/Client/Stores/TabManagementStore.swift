@@ -348,15 +348,15 @@ final class TabManagementStore {
     func clearPersistedBrowsingSession() -> Bool {
         stateQueue.sync {
             guard executeLocked("BEGIN IMMEDIATE TRANSACTION;") else { return false }
-            let succeeded = executeLocked("DELETE FROM tabs;")
-                && executeLocked("DELETE FROM recently_closed_tabs;")
-                && executeLocked("UPDATE windows SET selected_regular_tab_id = NULL, selected_private_tab_id = NULL, selected_tab_mode = 'regular';")
-                && executeLocked("UPDATE tab_state SET selected_regular_tab_id = NULL, selected_private_tab_id = NULL, selected_tab_mode = 'regular', last_tab_overview = 'regular' WHERE id = 1;")
+            let succeeded = executeLocked("DELETE FROM tabs;") &&
+                executeLocked("DELETE FROM recently_closed_tabs;") &&
+                executeLocked("UPDATE windows SET selected_regular_tab_id = NULL, selected_private_tab_id = NULL, selected_tab_mode = 'regular';") &&
+                executeLocked("UPDATE tab_state SET selected_regular_tab_id = NULL, selected_private_tab_id = NULL, selected_tab_mode = 'regular', last_tab_overview = 'regular' WHERE id = 1;")
             guard succeeded, executeLocked("COMMIT TRANSACTION;") else {
                 _ = executeLocked("ROLLBACK TRANSACTION;")
                 return false
             }
-            pruneThumbCacheLocked(validTabIDs: [])
+            pruneThumbCache(validTabIDs: [])
             return true
         }
     }
