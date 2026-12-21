@@ -53,7 +53,11 @@ jobs:
   app-standard:
     name: Package Reynard.ipa
     needs: [gecko-standard-1, gecko-standard-2, gecko-standard-3]
-    if: ${{ inputs.build_normal_ipa && github.repository_owner == 'tling0001' && !cancelled() && !failure() }}
+    if: >-
+      ${{ always() && !cancelled() && inputs.build_normal_ipa && github.repository_owner == 'tling0001' &&
+          ((needs.gecko-standard-1.result == 'success' && needs.gecko-standard-1.outputs.checkpoint == '') ||
+           (needs.gecko-standard-2.result == 'success' && needs.gecko-standard-2.outputs.checkpoint == '') ||
+           needs.gecko-standard-3.result == 'success') }}
     uses: ./.github/workflows/build-app.yml
     with:
       checkout_ref: ${{ inputs.checkout_ref }}
