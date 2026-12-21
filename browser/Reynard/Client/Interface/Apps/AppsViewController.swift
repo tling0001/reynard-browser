@@ -8,8 +8,9 @@ final class AppsViewController: UIViewController, UICollectionViewDataSource, UI
     override func viewDidLoad() {
         super.viewDidLoad()
         title = NSLocalizedString("Apps", comment: "")
-        view.backgroundColor = .systemGroupedBackground
-        navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(close))
+        view.backgroundColor = .systemBackground
+        navigationItem.largeTitleDisplayMode = .always
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: NSLocalizedString("Back", comment: ""), style: .plain, target: self, action: #selector(close))
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = 8
         layout.minimumLineSpacing = 22
@@ -136,7 +137,8 @@ extension BrowserViewController {
     func presentAppsScreen() {
         let controller = AppsViewController()
         let navigationController = UINavigationController(rootViewController: controller)
-        navigationController.modalPresentationStyle = .pageSheet
+        navigationController.navigationBar.prefersLargeTitles = true
+        navigationController.modalPresentationStyle = .fullScreen
         present(navigationController, animated: true)
     }
 
