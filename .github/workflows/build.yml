@@ -49,7 +49,11 @@ jobs:
   app-standard:
     name: Package Reynard Normal IPA
     needs: [gecko-standard-1, gecko-standard-2, gecko-standard-3]
-    if: ${{ (github.repository_owner == 'minh-ton' || github.ref == 'refs/heads/normal') && !cancelled() && !failure() }}
+    if: >-
+      ${{ always() && !cancelled() && (github.repository_owner == 'minh-ton' || github.ref == 'refs/heads/normal') &&
+          ((needs.gecko-standard-1.result == 'success' && needs.gecko-standard-1.outputs.checkpoint == '') ||
+           (needs.gecko-standard-2.result == 'success' && needs.gecko-standard-2.outputs.checkpoint == '') ||
+           needs.gecko-standard-3.result == 'success') }}
     uses: ./.github/workflows/build-app.yml
     with:
       checkout_ref: ${{ inputs.checkout_ref }}
