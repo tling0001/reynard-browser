@@ -109,7 +109,7 @@ func connect(
             )
         } else {
             // Windows are kept most-recently-focused first by activate(_:).
-            windows.first?.openExternalURL(url)
+            windows.first?.openExternalInput(url.absoluteString)
         }
     }
 
