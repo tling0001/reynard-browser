@@ -1,0 +1,21 @@
+name: Build Normal CI
+
+on:
+  push:
+    branches:
+      - normal
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: normal-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+      nightly: false
