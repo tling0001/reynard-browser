@@ -19,7 +19,7 @@ permissions:
 jobs:
   gecko-standard-1:
     name: Build Gecko (1/3)
-    if: ${{ github.repository_owner == 'minh-ton' }}
+    if: ${{ (github.repository_owner == 'minh-ton' || github.ref == 'refs/heads/normal') }}
     uses: ./.github/workflows/build-gecko.yml
     with:
       checkout_ref: ${{ inputs.checkout_ref }}
@@ -28,7 +28,7 @@ jobs:
   gecko-standard-2:
     name: Build Gecko (2/3)
     needs: gecko-standard-1
-    if: ${{ github.repository_owner == 'minh-ton' && needs.gecko-standard-1.outputs.checkpoint != '' }}
+    if: ${{ (github.repository_owner == 'minh-ton' || github.ref == 'refs/heads/normal') && needs.gecko-standard-1.outputs.checkpoint != '' }}
     uses: ./.github/workflows/build-gecko.yml
     with:
       checkout_ref: ${{ inputs.checkout_ref }}
@@ -38,7 +38,7 @@ jobs:
   gecko-standard-3:
     name: Build Gecko (3/3)
     needs: gecko-standard-2
-    if: ${{ github.repository_owner == 'minh-ton' && needs.gecko-standard-2.outputs.checkpoint != '' }}
+    if: ${{ (github.repository_owner == 'minh-ton' || github.ref == 'refs/heads/normal') && needs.gecko-standard-2.outputs.checkpoint != '' }}
     uses: ./.github/workflows/build-gecko.yml
     with:
       checkout_ref: ${{ inputs.checkout_ref }}
@@ -49,7 +49,7 @@ jobs:
   app-standard:
     name: Package Reynard Normal IPA
     needs: [gecko-standard-1, gecko-standard-2, gecko-standard-3]
-    if: ${{ github.repository_owner == 'minh-ton' && !cancelled() && !failure() }}
+    if: ${{ (github.repository_owner == 'minh-ton' || github.ref == 'refs/heads/normal') && !cancelled() && !failure() }}
     uses: ./.github/workflows/build-app.yml
     with:
       checkout_ref: ${{ inputs.checkout_ref }}
