@@ -7,12 +7,15 @@
 
 import UIKit
 
-final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
+final class UpdateAvailableCollectionViewCell: UICollectionViewCell, HomepageBackdropCapturing {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24
         static let cornerRadius: CGFloat = 17
-        static let blurEffect = UIBlurEffect(style: .systemChromeMaterial)
+        static let shadowOpacity: Float = 0.08
+        static let shadowRadius: CGFloat = 5
+        static let shadowOffsetWidth: CGFloat = 0
+        static let shadowOffsetHeight: CGFloat = 2
         static let labelSpacing: CGFloat = 8
         static let buttonStackTopSpacing: CGFloat = 14
         static let buttonSpacing: CGFloat = 22
@@ -41,13 +44,14 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
         view.translatesAutoresizingMaskIntoConstraints = false
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.cornerRadius
+        view.insetsLayoutMarginsFromSafeArea = false
         view.clipsToBounds = true
         view.backgroundColor = .clear
         return view
     }()
     
     private let blurView: UIVisualEffectView = {
-        let view = UIVisualEffectView(effect: UX.blurEffect)
+        let view = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
         view.translatesAutoresizingMaskIntoConstraints = false
         view.isUserInteractionEnabled = false
         view.layer.cornerCurve = .continuous
@@ -71,7 +75,6 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
         label.font = UIFontMetrics(forTextStyle: .title2).scaledFont(
             for: .systemFont(ofSize: UX.titleFontSize, weight: .bold)
         )
-        label.text = NSLocalizedString("Update Available", comment: "")
         label.textAlignment = .left
         label.textColor = .label
         label.numberOfLines = 0
@@ -82,7 +85,6 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
     private let messageLabel: UILabel = {
         let label = UILabel()
         label.font = .preferredFont(forTextStyle: .body)
-        label.text = NSLocalizedString("A new version of Reynard Browser is available. Open Settings to update.", comment: "")
         label.textAlignment = .left
         label.textColor = .secondaryLabel
         label.numberOfLines = 0
@@ -125,9 +127,10 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    override func apply(_ layoutAttributes: UICollectionViewLayoutAttributes) {
-        super.apply(layoutAttributes)
-        applyBannerAlpha(layoutAttributes.alpha, blurView: blurView, effect: UX.blurEffect, fadingViews: [textStackView])
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentView.layoutIfNeeded()
+        layer.shadowPath = UIBezierPath(roundedRect: cardView.frame, cornerRadius: UX.cornerRadius).cgPath
     }
     
     override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
@@ -135,28 +138,22 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
         return super.preferredLayoutAttributesFitting(layoutAttributes)
     }
     
+    func setBackdropCaptureView(_ captureView: UIView, groupName: String) {
+        blurView.setHomepageBackdropCaptureView(captureView, groupName: groupName)
+    }
+    
+    func setUsesVibrantAppearance(_ usesVibrantAppearance: Bool) {
+        layer.shadowOpacity = usesVibrantAppearance ? 0 : UX.shadowOpacity
+    }
+    
     func configure(contentMode: HomepageContentMode) {
         homepageContentMode = contentMode
         updateContentInsets()
+        updateContent()
     }
     
-    static func isRecommendationShown(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> Bool {
-        guard Prefs.HomepageSettings.showsNewUpdates else {
-            return false
-        }
-        
-        if isPrivateBrowsing || contentMode.isDetached {
-            return false
-        }
-        
-        if PerformanceRecommendationCollectionViewCell.isRecommendationShown(
-            isPrivateBrowsing: isPrivateBrowsing,
-            contentMode: contentMode
-        ) {
-            return false
-        }
-        
-        return BrowserUpdates.shared.hasUpdate
+    static var isAvailable: Bool {
+        return Prefs.HomepageSettings.showsNewUpdates && BrowserUpdates.shared.hasUpdate
     }
     
     // MARK: - Configuration
@@ -169,6 +166,9 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
     
     private func configureAppearance() {
         contentView.backgroundColor = .clear
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowRadius = UX.shadowRadius
+        layer.shadowOffset = CGSize(width: UX.shadowOffsetWidth, height: UX.shadowOffsetHeight)
     }
     
     private func configureHierarchy() {
@@ -219,6 +219,21 @@ final class UpdateAvailableCollectionViewCell: UICollectionViewCell {
         button.setContentCompressionResistancePriority(.required, for: .horizontal)
         button.addTarget(self, action: action, for: .touchUpInside)
         return button
+    }
+    
+    // MARK: - Content
+    
+    private func updateContent() {
+        let isUnsupported = BrowserUpdates.shared.isUnsupported
+        buttonStackView.isHidden = isUnsupported
+        
+        if isUnsupported {
+            titleLabel.text = NSLocalizedString("No Longer Supported", comment: "")
+            messageLabel.text = NSLocalizedString("This version of Reynard Browser is no longer supported and will not receive further updates.", comment: "")
+        } else {
+            titleLabel.text = NSLocalizedString("Update Available", comment: "")
+            messageLabel.text = NSLocalizedString("A new version of Reynard Browser is available. Open Settings to update.", comment: "")
+        }
     }
     
     // MARK: - Actions

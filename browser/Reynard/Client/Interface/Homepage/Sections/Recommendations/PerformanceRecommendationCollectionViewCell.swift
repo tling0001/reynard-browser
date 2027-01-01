@@ -7,12 +7,15 @@
 
 import UIKit
 
-final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
+final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell, HomepageBackdropCapturing {
     private enum UX {
         static let horizontalInset: CGFloat = 2
         static let sectionBottomSpacing: CGFloat = 24
         static let cornerRadius: CGFloat = 17
-        static let blurEffect = UIBlurEffect(style: .systemChromeMaterial)
+        static let shadowOpacity: Float = 0.08
+        static let shadowRadius: CGFloat = 5
+        static let shadowOffsetWidth: CGFloat = 0
+        static let shadowOffsetHeight: CGFloat = 2
         static let labelSpacing: CGFloat = 8
         static let buttonStackTopSpacing: CGFloat = 14
         static let buttonSpacing: CGFloat = 22
@@ -107,13 +110,14 @@ final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
         view.translatesAutoresizingMaskIntoConstraints = false
         view.layer.cornerCurve = .continuous
         view.layer.cornerRadius = UX.cornerRadius
+        view.insetsLayoutMarginsFromSafeArea = false
         view.clipsToBounds = true
         view.backgroundColor = .clear
         return view
     }()
     
     private let blurView: UIVisualEffectView = {
-        let view = UIVisualEffectView(effect: UX.blurEffect)
+        let view = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
         view.translatesAutoresizingMaskIntoConstraints = false
         view.isUserInteractionEnabled = false
         view.layer.cornerCurve = .continuous
@@ -199,14 +203,23 @@ final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    override func apply(_ layoutAttributes: UICollectionViewLayoutAttributes) {
-        super.apply(layoutAttributes)
-        applyBannerAlpha(layoutAttributes.alpha, blurView: blurView, effect: UX.blurEffect, fadingViews: [textStackView])
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentView.layoutIfNeeded()
+        layer.shadowPath = UIBezierPath(roundedRect: cardView.frame, cornerRadius: UX.cornerRadius).cgPath
     }
     
     override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
         updateActionButtonLayout(cardWidth: layoutAttributes.size.width - (UX.horizontalInset * 2))
         return super.preferredLayoutAttributesFitting(layoutAttributes)
+    }
+    
+    func setBackdropCaptureView(_ captureView: UIView, groupName: String) {
+        blurView.setHomepageBackdropCaptureView(captureView, groupName: groupName)
+    }
+    
+    func setUsesVibrantAppearance(_ usesVibrantAppearance: Bool) {
+        layer.shadowOpacity = usesVibrantAppearance ? 0 : UX.shadowOpacity
     }
     
     func configure(contentMode: HomepageContentMode) {
@@ -215,8 +228,8 @@ final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
         updateRecommendationContent()
     }
     
-    static func isRecommendationShown(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> Bool {
-        return resolvedContent(isPrivateBrowsing: isPrivateBrowsing, contentMode: contentMode) != nil
+    static var isAvailable: Bool {
+        return resolvedContent != nil
     }
     
     // MARK: - Configuration
@@ -229,6 +242,9 @@ final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
     
     private func configureAppearance() {
         contentView.backgroundColor = .clear
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowRadius = UX.shadowRadius
+        layer.shadowOffset = CGSize(width: UX.shadowOffsetWidth, height: UX.shadowOffsetHeight)
     }
     
     private func configureHierarchy() {
@@ -312,7 +328,7 @@ final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
     }
     
     private func updateRecommendationContent() {
-        currentRecommendation = Self.resolvedContent(isPrivateBrowsing: false, contentMode: homepageContentMode)
+        currentRecommendation = Self.resolvedContent
         guard let content = currentRecommendation else {
             return
         }
@@ -368,12 +384,8 @@ final class PerformanceRecommendationCollectionViewCell: UICollectionViewCell {
     
     // MARK: - Helpers
     
-    private static func resolvedContent(isPrivateBrowsing: Bool, contentMode: HomepageContentMode) -> PerformanceRecommendationContent? {
+    private static var resolvedContent: PerformanceRecommendationContent? {
         guard Prefs.HomepageSettings.showsRecommendations else {
-            return nil
-        }
-        
-        if isPrivateBrowsing || contentMode.isDetached {
             return nil
         }
         
