@@ -138,6 +138,12 @@ final class BrowserViewController: UIViewController {
             self?.sidebarCoordinator.notifyScreenOrientationChanged(to: interfaceOrientation)
         }
     )
+    private(set) lazy var bookmarkStateController = BookmarkStateController(
+        onStateChange: { [weak self] state in
+            self?.browserChrome.setPageBookmarked(state?.isBookmarked ?? false)
+            self?.updateAddressBarMenu()
+        }
+    )
     
     private(set) var isShowingFullscreenMedia = false {
         didSet {
@@ -246,6 +252,9 @@ final class BrowserViewController: UIViewController {
         tabOverview.restoreMode(TabOverview.Mode(tabMode: tabManager.selectedTabMode))
         refreshAddressBar()
         homepageOverlayCoordinator.updatePresentation(animated: false)
+        LaunchState.doAfterUIBecomesActive { [weak self] in
+            self?.homepageOverlayCoordinator.preloadHomepage()
+        }
         
         Task { @MainActor [weak self] in
             guard let self else {
@@ -281,6 +290,7 @@ final class BrowserViewController: UIViewController {
     
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        LaunchState.applicationUIDidBecomeActive()
         performContentLifecycle {
             syncBrowserNavigationChrome(animated: false)
             browserChrome.syncSidebarButton(splitViewController: splitViewController)
@@ -298,7 +308,7 @@ final class BrowserViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
-        let showsHomepage = tabManager.selectedTab.map(homepageOverlayCoordinator.isHomepageTab) ?? false
+        let showsHomepage = tabManager.selectedTab?.showsHomepage ?? false
         toolbarController.updateLayout(
             chromeMode: browserLayout.chromeMode,
             isToolbarEnabled: !isShowingFullscreenMedia,
@@ -958,14 +968,20 @@ final class BrowserViewController: UIViewController {
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(newTabDisplayOptionDidChange),
-            name: .newTabDisplayOptionDidChange,
+            selector: #selector(appUpdateStatusDidChange),
+            name: .appUpdateAvailable,
             object: nil
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(bookmarkStoreDidChange),
-            name: .bookmarkStoreDidChange,
+            selector: #selector(appUpdateStatusDidChange),
+            name: .appVersionUnsupported,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(newTabDisplayOptionDidChange),
+            name: .newTabDisplayOptionDidChange,
             object: nil
         )
     }
@@ -993,8 +1009,10 @@ final class BrowserViewController: UIViewController {
         browserChrome.setMenuButtonIndicatesUpdate(BrowserUpdates.shared.hasUpdate)
     }
     
-    @objc private func bookmarkStoreDidChange() {
-        updatePageActionButtons()
+    @objc private func appUpdateStatusDidChange() {
+        LaunchState.doAfterUIBecomesActive { [weak self] in
+            self?.presentOutdatedVersionAlertIfNeeded()
+        }
     }
     
     // MARK: - Keyboard
@@ -1009,7 +1027,7 @@ final class BrowserViewController: UIViewController {
                 return
             }
             
-            guard homepageOverlayCoordinator.isHomepageTab(tab),
+            guard tab.showsHomepage,
                   tab.session.isInHardwareKeyboardMode() else {
                 return
             }
@@ -1249,9 +1267,10 @@ final class BrowserViewController: UIViewController {
         
         browserChrome.updatePageActions(
             canUsePageTools: url?.host != nil,
-            canShowReader: readerMode.isReaderable || readerMode.isActive,
-            isBookmarked: url.map { BookmarkStore.shared.bookmark(savedFor: $0) != nil } ?? false
+            canShowReader: readerMode.isReaderable || readerMode.isActive
         )
+        
+        bookmarkStateController.update(for: url)
     }
     
     private func expandToolbarForDialog(in session: GeckoSession) {
