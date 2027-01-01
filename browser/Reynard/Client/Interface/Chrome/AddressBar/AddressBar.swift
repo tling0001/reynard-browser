@@ -964,13 +964,14 @@ final class AddressBar: UIView {
         switch state {
         case .placeholder, .typedText:
             addressLabel.isHidden = true
+            textField.attributedText = nil
             searchBar.isHidden = false
             textField.isHidden = false
         case .page(let displayText):
-            addressLabel.attributedText = displayText
-            addressLabel.isHidden = false
-            textField.isHidden = true
-            searchBar.isHidden = true
+            addressLabel.isHidden = true
+            textField.attributedText = displayText
+            textField.isHidden = false
+            searchBar.isHidden = false
         }
     }
 
@@ -1080,23 +1081,26 @@ final class AddressBar: UIView {
     func toolbarTextPresentation(in view: UIView) -> (
         text: NSAttributedString, font: UIFont, frame: CGRect
     )? {
-        guard !addressLabel.isHidden,
-            let displayText = addressLabel.attributedText
+        guard !textField.isHidden,
+            let displayText = textField.attributedText
         else {
             return nil
         }
-        let font: UIFont = addressLabel.font
-        let textWidth = addressLabel.sizeThatFits(
-            CGSize(width: CGFloat.greatestFiniteMagnitude, height: font.lineHeight)
+        let font = textField.font ?? UIFont.preferredFont(forTextStyle: .body)
+        let textWidth = displayText.boundingRect(
+            with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: font.lineHeight),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            context: nil
         ).width
-        let width = min(textWidth, addressLabel.bounds.width)
+        let textRect = textField.textRect(forBounds: textField.bounds)
+        let width = min(ceil(textWidth), textRect.width)
         let frame = CGRect(
-            x: 0,
-            y: (addressLabel.bounds.height - font.lineHeight) / 2,
+            x: textRect.minX,
+            y: (textField.bounds.height - font.lineHeight) / 2,
             width: width,
             height: font.lineHeight
         )
-        return (displayText, font, addressLabel.convert(frame, to: view))
+        return (displayText, font, textField.convert(frame, to: view))
     }
 
     func backgroundFrame(in view: UIView) -> CGRect {
@@ -1113,7 +1117,7 @@ final class AddressBar: UIView {
     }
 
     func setDisplayTextAlpha(_ alpha: CGFloat) {
-        addressLabel.alpha = alpha
+        textField.alpha = alpha
     }
 
     func setMinimizationAppearance(buttonAlpha: CGFloat, backgroundAlpha: CGFloat) {
@@ -1188,7 +1192,7 @@ final class AddressBar: UIView {
     private func setKeyCommandHint(_ hint: NSAttributedString?) {
         keyCommandHint = hint
         UIView.transition(
-            with: addressLabel,
+            with: textField,
             duration: UX.keyCommandHintAnimationDuration,
             options: [.transitionCrossDissolve, .beginFromCurrentState],
             animations: {
