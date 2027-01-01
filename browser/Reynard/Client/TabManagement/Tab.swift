@@ -87,6 +87,28 @@ extension Tab {
         return url
     }
     
+    var isBlank: Bool {
+        if case let .pending(value) = state.displayState {
+            return URLUtils.isBlankURL(value)
+        }
+        
+        return URLUtils.isBlankURL(url)
+    }
+    
+    var showsHomepage: Bool {
+        let showsHomepageForBlankTabs = Prefs.NewTabSettings.newTabDisplayOption != .customURL
+        guard state.loadError == nil,
+              showsHomepageForBlankTabs || state.showsStartupHomepage else {
+            return false
+        }
+        
+        return isBlank
+    }
+    
+    var homepageShowsCardsOnly: Bool {
+        return Prefs.NewTabSettings.newTabDisplayOption == .blankPage && !state.showsStartupHomepage
+    }
+    
     var displayedSessionState: GeckoSessionState? {
         guard state.displayedHistoryEntry != nil,
               state.matchingHistoryEntry == state.displayedHistoryEntry else {

@@ -41,7 +41,6 @@ final class SettingsViewController: SettingsTableViewController {
     private let advancedSection = AdvancedSettingsSection()
     private let aboutSection = AboutSettingsSection()
     
-    
     var displayedSections: [Section] {
         let unsandboxed = getEntitlementValue("com.apple.private.security.no-sandbox")
         return Section.allCases.filter { !(unsandboxed && $0 == .jit) }
@@ -61,6 +60,7 @@ final class SettingsViewController: SettingsTableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         observeJITMode()
+        observeAppUpdate()
         jitSection.refreshDisplayedState()
     }
     
@@ -193,6 +193,19 @@ final class SettingsViewController: SettingsTableViewController {
     
     @objc private func syncJITModeBanner(_ notification: Notification) {
         jitSection.refreshDisplayedState()
+        tableView.reloadData()
+    }
+    
+    private func observeAppUpdate() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(appUpdateDidBecomeAvailable),
+            name: .appUpdateAvailable,
+            object: nil
+        )
+    }
+    
+    @objc private func appUpdateDidBecomeAvailable() {
         tableView.reloadData()
     }
     
